@@ -2,9 +2,9 @@
 
 ## Abstract
 
-하나의 LLM serving instance는 API를 통해 programming, roleplay, general Q&A, productivity, education 등 서로 다른 도메인을 다루는 여러 애플리케이션의 요청을 함께 처리하며, 이 애플리케이션들은 동일한 논리적 KV Cache pool을 공유한다. 애플리케이션은 최근 자신의 `Input + Output` token 규모와 `Cached / Input` 재사용 성향에 비례하는 만큼의 KV Cache를 확보하면 단독 실행에 가까운 hit rate와 throughput을 낸다.
+하나의 LLM serving instance는 API를 통해 programming, roleplay, general Q&A, productivity, education 등 서로 다른 도메인을 다루는 여러 애플리케이션의 요청을 함께 처리하며, 이 애플리케이션들은 동일한 논리적 KV Cache pool을 공유한다.
 
-문제는 그만큼의 KV Cache를 보장하는 주체가 없다는 점이다. vLLM을 비롯한 현재 serving engine은 evictable cached block을 전역 LRU 하나로 관리하므로, victim 선택이 애플리케이션 단위의 기준 없이 순간적인 request 분포에 의해 결정된다. 도착률이 높거나 신규 block 생성량이 많은 애플리케이션이 free queue를 자신의 최근 block으로 계속 채우면, think time이나 tool execution을 기다리던 다른 애플리케이션의 재사용 가능한 prefix가 queue head 쪽으로 밀려 재사용되기 전에 통째로 방출된다. 본 연구는 이를 **cross-application cache interference**로 정의한다.
+문제는 애플리케이션별 KV Cache 점유를 조정하는 주체가 없다는 점이다. vLLM을 비롯한 현재 serving engine은 evictable cached block을 전역 LRU 하나로 관리하므로, victim 선택이 애플리케이션 단위의 기준 없이 순간적인 request 분포에 의해 결정된다. 도착률이 높거나 신규 block 생성량이 많은 애플리케이션이 free queue를 자신의 최근 block으로 계속 채우면, think time이나 tool execution을 기다리던 다른 애플리케이션의 재사용 가능한 prefix가 queue head 쪽으로 밀려 재사용되기 전에 통째로 방출된다. 본 연구는 이를 **cross-application cache interference**로 정의한다.
 
 QuotaServe는 global LRU와 application-level victim selection을 결합해 이 문제를 완화한다. 애플리케이션별 input, output, cached token rate를 request 기반 EWMA로 추적해 borrowable soft-quota 비율을 계산하고, cached block을 회수해야 할 때 quota를 초과한 애플리케이션을 global LRU보다 먼저 victim으로 선택한다. 선택된 애플리케이션 내부의 block은 기존 LRU 순서에 따라 회수한다. Cache capacity에 여유가 있는 동안에는 애플리케이션이 quota를 초과해 block을 보관할 수 있으며, eviction이 필요해지면 초과분부터 회수된다.
 
@@ -44,12 +44,7 @@ Figure 2는 이러한 간섭이 발생하는 전형적인 시나리오를 보여
 
 QuotaServe의 목표는 각 애플리케이션이 단독 실행에서 얻는 prefix-cache 이익을 shared execution에서도 안정적으로 유지하는 것이다.
 
-애플리케이션별 cache quota는 최근 workload 규모와 관측된 prefix reuse를 함께 반영해야 한다. QuotaServe는 serving engine이 request별로 관측하는 input, output, cached token 수에서 다음 두 runtime signal을 계산한다.
-
-- `Input + Output` tokens: 애플리케이션의 최근 token demand
-- `Cached / Input` 비율: prefix가 실제로 재사용된 정도
-
-첫 번째 신호는 애플리케이션이 최근 처리한 token 규모를 나타내고, 두 번째 신호는 cache에 유지된 prefix가 실제 request에서 재사용되는 정도를 나타낸다. QuotaServe는 두 신호의 EWMA를 결합해 애플리케이션별 soft-quota 비율을 계산한다.
+QuotaServe는 완료된 request마다 input token 수에서 cached input token 수를 빼고 output token 수를 더한다. 이 값을 애플리케이션별로 집계한 뒤 EWMA를 적용하고, active 애플리케이션 사이에서 정규화해 soft-quota 비율을 계산한다.
 
 QuotaServe는 global LRU를 대체하지 않고, 그 앞단에 애플리케이션 단위의 victim selection을 추가한다. Soft quota는 cache occupancy의 hard limit으로 동작하지 않으므로, cache pressure가 없는 동안에는 애플리케이션이 quota를 초과해 유휴 capacity를 사용할 수 있다.
 
@@ -67,9 +62,9 @@ QuotaServe는 global LRU를 대체하지 않고, 그 앞단에 애플리케이�
 
 ### 2.1 Design Overview
 
-QuotaServe는 기존 prefix-cache lookup과 block allocation 경로 위에 애플리케이션 인지형 cache allocation policy를 추가한다. 설계 목표는 세 가지다. 첫째, 유휴 cache capacity를 특정 애플리케이션에 고정적으로 예약하지 않는 work-conserving policy여야 한다. 둘째, cache pressure가 발생하면 애플리케이션별 수요와 prefix reuse를 반영해 보호할 block과 회수할 block을 구분해야 한다. 셋째, 기존 global LRU의 block recency와 fallback 동작을 유지하여 application-level 정보가 부족한 경우에도 기존 allocator와 동일하게 동작해야 한다.
+QuotaServe는 기존 prefix-cache lookup과 block allocation 경로 위에 애플리케이션 인지형 cache allocation policy를 추가한다. 설계 목표는 세 가지다. 첫째, 유휴 cache capacity를 특정 애플리케이션에 고정적으로 예약하지 않는 work-conserving policy여야 한다. 둘째, cache pressure가 발생하면 애플리케이션별 계산 수요를 반영해 보호할 block과 회수할 block을 구분해야 한다. 셋째, 기존 global LRU의 block recency와 fallback 동작을 유지하여 application-level 정보가 부족한 경우에도 기존 allocator와 동일하게 동작해야 한다.
 
-이를 위해 QuotaServe는 **signal observer**, **quota controller**, **hierarchical eviction policy**의 세 제어 구성 요소와, 이들에 cache 상태를 제공하는 **KV Cache Manager**를 사용한다. Signal observer는 완료된 request에서 input, output, cached token 수와 마지막 활동 시각을 애플리케이션별로 집계한다. Quota controller는 고정 주기 $\Delta$마다 이 관측값의 EWMA를 갱신하고, active 애플리케이션 사이에서 token demand와 cache reuse를 정규화하여 soft-quota 비율 $p_i(t)$를 계산한다.
+이를 위해 QuotaServe는 **signal observer**, **quota controller**, **hierarchical eviction policy**의 세 제어 구성 요소와, 이들에 cache 상태를 제공하는 **KV Cache Manager**를 사용한다. Signal observer는 완료된 request에서 input, output, cached token 수와 마지막 활동 시각을 애플리케이션별로 집계한다. Quota controller는 고정 주기 $\Delta$마다 $(I_r-C_r)+O_r$로 계산한 token rate의 EWMA를 갱신하고, active 애플리케이션 사이에서 이를 정규화하여 soft-quota 비율 $p_i(t)$를 계산한다.
 
 KV Cache Manager는 각 full block의 owner, `ref_cnt`, cached 상태와 application-local 및 global LRU 순서를 관리한다. 이 상태에서 애플리케이션 $i$가 보유한 evictable cached block 수 $x_i(t)$를 계산해 hierarchical eviction policy에 제공한다. 따라서 quota controller가 정책의 목표 비율 $p_i(t)$를 제공한다면, KV Cache Manager는 정책을 적용할 현재 점유 상태 $x_i(t)$를 제공한다.
 
@@ -87,17 +82,16 @@ Uncached free block이 있으면 allocator는 해당 block을 바로 사용하�
 | $\mathcal{B}$, $\mathcal{B}^{\mathrm{evict}}_i(t)$ | 전체 KV-cache block 집합과 application $i$의 evictable cached block 집합 |
 | $I_r$, $O_r$, $C_r$ | Request $r$의 input, output, cached input token 수 |
 | $\mathcal{R}_i(t)$ | 현재 monitoring interval에 완료된 application $i$의 request 집합 |
-| $d_i(t)$, $c_i(t)$, $a_i(t)$ | Interval에서 측정한 token demand, cached-token, input-token rate |
-| $D_i(t)$, $C_i(t)$, $P_i(t)$ | 세 token rate의 EWMA 값 |
-| $\alpha$, $\epsilon$ | EWMA coefficient와 0 나눗셈을 방지하는 작은 상수 |
-| $H_i(t)$ | Application $i$의 prefix-cache hit ratio |
+| $d_i(t)$, $c_i(t)$ | Interval에서 측정한 계산 token rate와 cached input token rate |
+| $D_i(t)$, $C_i(t)$ | 두 token rate의 EWMA 값 |
+| $\alpha$ | EWMA coefficient |
 | $\mathcal{A}(t)$, $l_i$ | Active application 집합과 application $i$의 마지막 활동 시각 |
-| $B_i(t)$, $R_i(t)$, $p_i(t)$ | 정규화된 demand share, reuse share, soft-quota 비율 |
+| $p_i(t)$ | 계산 수요를 정규화한 soft-quota 비율 |
 | $x_i(t)$, $E(t)$, $q_i(t)$ | 현재 occupancy, 전체 evictable block 수, 목표 occupancy |
 | $h_i(t)$, $\tau(b)$ | Application-local LRU head와 block의 마지막 접근 시각 |
 | $\mathcal{I}(t)$, $\mathcal{O}(t)$, $e_i(t)$ | Inactive 집합, over-quota 집합, 상대적 quota 초과율 |
-| $\Delta$, $T_{1/2}$, $T_{\mathrm{active}}$, $\lambda$ | Monitoring interval, EWMA half-life, inactivity timeout, demand–reuse 가중치 |
-| **기본 설정** | $\Delta=1\,\mathrm{s}$, $T_{1/2}=10\,\mathrm{s}$, $T_{\mathrm{active}}=30\,\mathrm{s}$, $\lambda=0.5$ |
+| $\Delta$, $T_{1/2}$, $T_{\mathrm{active}}$ | Monitoring interval, EWMA half-life, inactivity timeout |
+| **기본 설정** | $\Delta=1\,\mathrm{s}$, $T_{1/2}=10\,\mathrm{s}$, $T_{\mathrm{active}}=30\,\mathrm{s}$ |
 
 *Table 1. QuotaServe에서 사용하는 주요 기호와 기본 설정.*
 
@@ -156,12 +150,12 @@ d_i(t)
 =
 \frac{1}{\Delta}
 \sum_{r\in\mathcal{R}_i(t)}
-\left(I_r+O_r\right)
+\left((I_r-C_r)+O_r\right)
 $$
 
-Request 수 대신 input과 output token 수의 합을 사용하는 이유는 request마다 prompt 및 generation 길이가 다르기 때문이다. 동일한 request rate를 가진 두 애플리케이션도 처리하는 token 수가 다르면 serving resource와 KV-cache 사용량이 달라질 수 있다. 따라서 $d_i(t)$는 request count보다 애플리케이션의 workload 규모를 더 직접적으로 나타낸다.
+Request 수 대신 캐시에서 재사용되지 않아 prefill이 필요한 input token 수와 output token 수를 합산하는 이유는 request마다 prompt 및 generation 길이가 다르기 때문이다. 동일한 request rate를 가진 두 애플리케이션도 처리하는 token 수가 다르면 serving resource와 KV-cache 사용량이 달라질 수 있다. 따라서 $d_i(t)$는 request count보다 애플리케이션의 workload 규모를 더 직접적으로 나타낸다.
 
-Prefix cache의 재사용 정도를 계산하기 위해 같은 interval에서 cached token rate와 input token rate를 각각 집계한다.
+Cached input token rate는 같은 interval에서 다음과 같이 집계한다.
 
 $$
 c_i(t)
@@ -170,16 +164,9 @@ c_i(t)
 \sum_{r\in\mathcal{R}_i(t)} C_r
 $$
 
-$$
-a_i(t)
-=
-\frac{1}{\Delta}
-\sum_{r\in\mathcal{R}_i(t)} I_r
-$$
+$c_i(t)$는 cache hit으로 재사용한 input token의 양을 나타낸다.
 
-$c_i(t)$는 cache hit으로 재사용한 input token의 양을 나타내고, $a_i(t)$는 해당 reuse ratio의 분모가 되는 전체 input token의 양을 나타낸다.
-
-단일 interval의 측정값은 request arrival과 길이 변화에 따라 크게 진동할 수 있다. QuotaServe는 이러한 단기 변동이 quota에 직접 반영되는 것을 방지하기 위해 세 token rate에 EWMA를 적용한다.
+단일 interval의 측정값은 request arrival과 길이 변화에 따라 크게 진동할 수 있다. QuotaServe는 이러한 단기 변동이 quota에 직접 반영되는 것을 방지하기 위해 두 token rate에 EWMA를 적용한다.
 
 $$
 D_i(t)
@@ -197,15 +184,7 @@ C_i(t)
 (1-\alpha)C_i(t-\Delta)
 $$
 
-$$
-P_i(t)
-=
-\alpha a_i(t)
-+
-(1-\alpha)P_i(t-\Delta)
-$$
-
-여기서 $D_i(t)$, $C_i(t)$, $P_i(t)$는 각각 EWMA가 적용된 token demand rate, cached-token rate, input-token rate를 나타낸다. EWMA coefficient $\alpha$는 monitoring interval과 half-life $T_{1/2}$로부터 다음과 같이 계산한다.
+여기서 $D_i(t)$는 계산 token rate의 EWMA이고, $C_i(t)$는 cached input token rate의 EWMA다. $d_i(t)$에서 $C_r$를 뺀 뒤 EWMA를 적용하는 것은 input·output rate의 EWMA에서 $C_i(t)$를 빼는 것과 같다. Quota는 $D_i(t)$만 사용하며 $C_i(t)$에 별도 가중치를 부여하지 않는다. EWMA coefficient $\alpha$는 monitoring interval과 half-life $T_{1/2}$로부터 다음과 같이 계산한다.
 
 $$
 \alpha
@@ -215,20 +194,9 @@ $$
 
 기본 설정은 $T_{1/2}=10$초다. 이 정의는 monitoring interval을 변경하더라도 동일한 시간적 감쇠 특성을 유지한다. 특정 interval에 완료된 request가 없으면 해당 interval의 raw rate를 0으로 두어 기존 EWMA state가 점진적으로 감소하도록 한다.
 
-애플리케이션 $i$의 prefix reuse signal은 EWMA cached-token rate와 EWMA input-token rate의 비율로 정의한다.
+Signal observer는 각 request가 완료될 때 token statistics와 마지막 활동 시각을 갱신한다. Quota controller는 매 interval마다 $D_i(t)$를 갱신하고, §2.4에서 active 애플리케이션의 계산 수요를 정규화한다.
 
-$$
-H_i(t)
-=
-\frac{C_i(t)}
-{P_i(t)+\epsilon}
-$$
-
-$\epsilon$은 관측된 input token이 없거나 매우 적은 초기 구간에서 0으로 나누는 것을 방지하는 작은 상수다. Request별 hit ratio를 단순 평균하지 않고 token rate를 먼저 집계한 뒤 비율을 계산하므로, 짧은 request 여러 개가 긴 request 하나보다 과도한 가중치를 갖는 것을 방지한다.
-
-Signal observer는 각 request가 완료될 때 token statistics와 마지막 활동 시각을 갱신한다. Quota controller는 매 interval마다 이 값을 이용해 $D_i(t)$와 $H_i(t)$를 계산한다. 결과적으로 $D_i(t)$는 애플리케이션의 최근 workload 규모를, $H_i(t)$는 관측된 prefix reuse 성향을 나타내며, §2.4에서는 두 신호를 active 애플리케이션 사이에서 정규화하여 soft-quota 비율을 계산한다.
-
-### 2.4 Demand- and Reuse-Aware Soft Quotas
+### 2.4 Compute-Demand-Aware Soft Quotas
 
 QuotaServe는 최근 request가 관측된 애플리케이션에 대해서만 soft quota를 계산한다. 애플리케이션 $i$의 마지막 request 완료 시각을 $l_i$라 할 때, 시각 $t$의 active application 집합을 다음과 같이 정의한다.
 
@@ -242,54 +210,23 @@ $$
 
 기본 inactivity timeout은 $T_{\mathrm{active}}=30$초다. 이 조건은 과거에 높은 demand를 보였지만 더 이상 request를 보내지 않는 애플리케이션이 EWMA state만으로 quota를 계속 유지하는 것을 방지한다.
 
-QuotaServe는 먼저 active application의 EWMA token demand rate를 정규화하여 demand share를 계산한다.
+QuotaServe는 active application의 EWMA 계산 token rate를 정규화해 soft-quota 비율을 계산한다.
 
 $$
-B_i(t)
+p_i(t)
 =
 \frac{D_i(t)}
 {\sum_{j\in\mathcal{A}(t)}D_j(t)},
 \qquad i\in\mathcal{A}(t)
 $$
 
-$B_i(t)$는 active application이 처리하는 전체 token demand 중 애플리케이션 $i$가 차지하는 비율이다. 따라서 input과 output token rate가 높은 애플리케이션일수록 더 큰 기본 quota share를 얻는다.
-
-다음으로 prefix reuse signal을 active application 사이에서 정규화한다.
-
-$$
-R_i(t)
-=
-\frac{H_i(t)}
-{\sum_{j\in\mathcal{A}(t)}H_j(t)},
-\qquad i\in\mathcal{A}(t)
-$$
-
-$R_i(t)$는 다른 active application과 비교했을 때 애플리케이션 $i$의 prefix reuse 성향이 얼마나 높은지를 나타낸다. 높은 $R_i(t)$를 가진 애플리케이션은 cached prefix를 다시 사용할 가능성이 높으므로, 해당 block을 유지했을 때 더 많은 prefill 연산을 줄일 수 있다.
-
-QuotaServe는 demand share와 reuse share를 결합하여 최종 soft-quota 비율을 계산한다.
-
-$$
-p_i(t)
-=
-(1-\lambda)B_i(t)
-+
-\lambda R_i(t),
-\qquad i\in\mathcal{A}(t)
-$$
-
-여기서 $\lambda\in[0,1]$는 두 신호의 상대적 중요도를 조절한다. $\lambda=0$이면 token demand만 반영하고, $\lambda=1$이면 prefix reuse만 반영하며, $0<\lambda<1$이면 두 신호를 함께 반영한다. 기본값은 $\lambda=0.5$이며, 이 설정에서는 최근 workload 규모와 prefix reuse 성향에 동일한 가중치를 부여한다. 두 입력이 각각 정규화되어 있으므로 유효한 demand와 reuse signal이 존재하면 다음 관계가 성립한다.
+$p_i(t)$는 active 애플리케이션 전체의 최근 계산 token rate 중 애플리케이션 $i$의 비중이다. 유효한 수요가 있으면 다음 관계가 성립한다.
 
 $$
 \sum_{i\in\mathcal{A}(t)}p_i(t)=1
 $$
 
-모든 active application의 $H_i(t)$가 0이면 reuse share를 계산할 수 없다. 이는 아직 cache hit이 관측되지 않았거나 모든 request가 cache miss였음을 의미한다. 이 경우 QuotaServe는 demand share만 사용한다.
-
-$$
-p_i(t)=B_i(t)
-$$
-
-Active application의 demand 합도 0이면 유효한 quota를 계산할 수 없으므로 기존 global LRU policy로 fallback한다. Active 집합에 포함되지 않은 애플리케이션의 quota 비율은 0으로 설정한다.
+Active application의 $D_i(t)$ 합이 0이면 유효한 quota를 계산할 수 없으므로 기존 global LRU policy로 fallback한다. Active 집합에 포함되지 않은 애플리케이션의 quota 비율은 0으로 설정한다.
 
 $$
 p_i(t)=0,

@@ -1,0 +1,39 @@
+# 원본 데이터에서 002 전용 워크로드를 생성한다. 001의 결과 파일은 읽지 않는다.
+workloads:
+  - type: chat
+    count: 1000
+    min_turns: 10
+    max_turns: 10
+  - type: agent
+    count: 1000
+    min_steps: 9
+    max_steps: 9
+    max_prompt_chars: 24000
+
+sampling:
+  random: true
+  seed: 42
+tokenizer:
+  name: meta-llama/Llama-3.2-3B-Instruct
+workload_output: workloads/tokenized_workloads.jsonl
+
+output_dir: results
+
+client:
+  url: http://127.0.0.1:8000/v1/chat/completions
+  timeout_seconds: 1800
+  max_concurrency: 32
+
+# 앱별 목표 request QPS. 세션 시작 시각은 Poisson 분포로 정한다.
+schedule:
+  seed: 42
+traffic:
+  chat:
+    qps: 2.5
+    think_seconds: 3.0
+  agent:
+    qps: 2.5
+    think_seconds: 1.0
+
+scenarios:
+  chat_agent: [chat, agent]

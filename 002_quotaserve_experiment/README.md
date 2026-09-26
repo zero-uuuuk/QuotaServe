@@ -48,7 +48,7 @@ Chat과 Agent 요청을 같은 vLLM 인스턴스에 함께 보내고 애플리�
 
 ## 워크로드 및 측정 기준
 
-[`config.yaml`](config.yaml)은 001과 같은 샘플링 조건을 사용한다. Chat 1,000개와 Agent 1,000개 요청을 각각 100개 세션으로 만든다. Chat·Agent 세션 시작은 독립적인 Poisson 도착이며 앱별 명목 부하는 2.5 QPS, 합계는 5 QPS다. 같은 세션의 다음 요청은 이전 응답 완료 후 Chat 3초, Agent 1초 뒤에 전송한다.
+[`config.yaml`](config.yaml)은 001과 같은 샘플링 조건을 사용한다. Chat 1,000개와 Agent 1,000개 요청을 각각 100개 세션으로 만든다. Chat·Agent 세션 시작은 독립적인 Poisson 도착이며 앱별 명목 부하는 2.5 QPS, 합계는 5 QPS다. 같은 세션의 다음 요청은 이전 응답 완료 후 Chat 20초, Agent 1초 뒤에 전송한다.
 
 각 요청의 `max_tokens`는 원본 답변의 `output_token_len`을 사용하고 `ignore_eos=true`로 해당 길이만큼 생성하도록 요청한다. 다음 단계의 문맥은 생성된 답변이 아니라 원본 trajectory에 저장된 문맥이다. `vllm_xargs.application_id`는 `chat` 또는 `agent`이며, vLLM 서버가 앱별 `cache_salt`를 유도한다. 002 클라이언트는 `cache_salt`를 보내지 않는다.
 

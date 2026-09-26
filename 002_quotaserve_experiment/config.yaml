@@ -30,7 +30,7 @@ schedule:
 traffic:
   chat:
     qps: 5
-    think_seconds: 3.0
+    think_seconds: 20.0
   agent:
     qps: 5
     think_seconds: 1.0

@@ -29,10 +29,10 @@ schedule:
   seed: 42
 traffic:
   chat:
-    qps: 2.5
+    qps: 5
     think_seconds: 3.0
   agent:
-    qps: 2.5
+    qps: 5
     think_seconds: 1.0
 
 scenarios:

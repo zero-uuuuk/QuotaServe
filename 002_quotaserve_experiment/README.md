@@ -65,17 +65,26 @@ JJ 저장소에서 의존성을 설치한다. 원본 데이터 로드와 모델 
 ```bash
 cd /home/ubuntu/JJ-distributed-LLM-inference
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -r requirements.txt
+source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
 
-아래 Python 실행은 모두 `uv run`으로 JJ의 `.venv`를 사용한다. `run.sh`도 같은 명령을 감싼다.
+새 터미널에서 명령을 실행할 때도 해당 저장소의 `.venv`를 활성화한다. `run.sh`는 JJ의 `.venv`를 직접 활성화한다.
+
+`meta-llama/Llama-3.2-3B-Instruct`에 접근 권한이 있는 Hugging Face 계정으로 인증한다. 모델 페이지에서 접근 요청이 아직 승인되지 않았다면 먼저 완료해야 한다.
+
+```bash
+hf auth login
+hf auth whoami
+```
 
 ### 2. 워크로드 생성
 
 ```bash
 cd /home/ubuntu/JJ-distributed-LLM-inference
-uv run --python .venv/bin/python 002_quotaserve_experiment/runner.py --prepare
-uv run --python .venv/bin/python 002_quotaserve_experiment/runner.py --scenario chat_agent --policy lru --dry-run
+source .venv/bin/activate
+python 002_quotaserve_experiment/runner.py --prepare
+python 002_quotaserve_experiment/runner.py --scenario chat_agent --policy lru --dry-run
 ```
 
 `--prepare`는 원본 데이터 로드 → 정규화 → 토큰화 → 002의 워크로드 파일 저장 순서로 실행하며, 기존 002 워크로드가 있으면 새 생성이 끝난 뒤 교체한다. `--dry-run`은 세션 수와 스케줄만 확인하고 서버 요청이나 결과 파일을 만들지 않는다.
@@ -86,7 +95,8 @@ uv run --python .venv/bin/python 002_quotaserve_experiment/runner.py --scenario 
 
 ```bash
 cd /home/ubuntu/vllm
-EVICTION_POLICY=lru uv run --no-sync vllm serve meta-llama/Llama-3.2-3B-Instruct \
+source .venv/bin/activate
+EVICTION_POLICY=lru vllm serve meta-llama/Llama-3.2-3B-Instruct \
   --host 127.0.0.1 \
   --port 8000 \
   --enable-prefix-caching \
@@ -104,7 +114,8 @@ JJ 클라이언트 터미널에서 현재 서버가 global LRU로 동작함을 �
 
 ```bash
 cd /home/ubuntu/JJ-distributed-LLM-inference
-uv run --python .venv/bin/python 002_quotaserve_experiment/runner.py \
+source .venv/bin/activate
+python 002_quotaserve_experiment/runner.py \
   --scenario chat_agent \
   --policy lru \
   --server-revision "$(git -C ../vllm rev-parse HEAD)"
@@ -116,7 +127,8 @@ uv run --python .venv/bin/python 002_quotaserve_experiment/runner.py \
 
 ```bash
 cd /home/ubuntu/JJ-distributed-LLM-inference
-uv run --python .venv/bin/python 002_quotaserve_experiment/runner.py \
+source .venv/bin/activate
+python 002_quotaserve_experiment/runner.py \
   --scenario chat_agent \
   --policy quotaserve \
   --server-revision "$(git -C ../vllm rev-parse HEAD)"

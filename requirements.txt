@@ -4,6 +4,7 @@ aiohttp==3.13.5
 # 데이터셋 로드 및 Hugging Face Hub 연동
 datasets==4.8.5
 huggingface-hub==1.14.0
+click>=8.1,<9
 PyYAML>=6.0
 
 # tokenizer

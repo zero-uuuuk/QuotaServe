@@ -19,21 +19,66 @@ def _analysis_module(name: str):
     return module
 
 
-def prepare_workloads(config: dict[str, Any], output: Path) -> dict[str, int]:
-    """Download, normalize and tokenize raw data; replace output only when complete."""
+def _with_prefix(records: list[dict[str, Any]], reuse: str) -> list[dict[str, Any]]:
+    """Keep a marker for the whole session or rotate it every two steps."""
+    markers: dict[tuple[str, int], int] = {}
+    result = []
+    for record in records:
+        marker = 0
+        if reuse == "low":
+            key = (record["group_id"], (record["step_id"] - 1) // 2)
+            marker = markers.setdefault(key, len(markers) + 1)
+        item = record.copy()
+        messages = [message.copy() for message in record["messages"]]
+        messages[0]["content"] = f"{marker:08d}\n{messages[0]['content']}"
+        item["messages"] = messages
+        result.append(item)
+    return result
+
+
+def prepare_workloads(config: dict[str, Any], output_dir: Path) -> dict[str, dict[str, int]]:
+    """Load source data once, then write eight fixed case workloads."""
     dataset = _analysis_module("dataset")
     tokenizer = _analysis_module("tokenizer")
     raw = dataset.load_dataset(config)
     normalized = dataset.normalize_dataset(raw, config)
-    tokenized = tokenizer.tokenize_workloads(normalized, config)
-    counts = {spec["type"]: sum(row["workload"] == spec["type"] for row in tokenized)
-              for spec in config["workloads"]}
+    by_app = {
+        app: [row for row in normalized if row["workload"] == app]
+        for app in ("chat", "agent")
+    }
     for spec in config["workloads"]:
-        if counts[spec["type"]] != spec["count"]:
-            raise ValueError(f"{spec['type']}: expected {spec['count']} requests, got {counts[spec['type']]}")
-    temporary = output.with_suffix(output.suffix + ".tmp")
-    tokenizer.save_tokenized_workloads(tokenized, temporary)
-    temporary.replace(output)
+        app = spec["type"]
+        if len(by_app[app]) != spec["count"]:
+            raise ValueError(f"{app}: expected {spec['count']} requests, got {len(by_app[app])}")
+
+    variants = {
+        (app, reuse): tokenizer.tokenize_workloads(
+            _with_prefix(by_app[app], reuse), config
+        )
+        for app in by_app
+        for reuse in ("high", "low")
+    }
+    for app in by_app:
+        for high, low in zip(variants[app, "high"], variants[app, "low"]):
+            if high["prompt_token_len"] != low["prompt_token_len"]:
+                raise ValueError(f"prefix variants changed token length: {high['request_id']}")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    counts = {}
+    for case, spec in config["cases"].items():
+        rows = []
+        counts[case] = {}
+        for app in by_app:
+            count = int(spec["counts"][app])
+            selected = variants[app, spec["reuse"][app]][:count]
+            if len(selected) != count:
+                raise ValueError(f"{case}/{app}: expected {count} requests")
+            rows.extend(selected)
+            counts[case][app] = count
+        output = output_dir / f"{case}.jsonl"
+        temporary = output.with_suffix(".jsonl.tmp")
+        tokenizer.save_tokenized_workloads(rows, temporary)
+        temporary.replace(output)
     return counts
 
 
@@ -65,4 +110,3 @@ def load_workloads(path: Path) -> dict[str, list[list[dict[str, Any]]]]:
                 raise ValueError(f"duplicate step_id in {workload}/{group_id}")
             sessions[workload].append(records)
     return sessions
-

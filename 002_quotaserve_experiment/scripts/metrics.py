@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from urllib.request import urlopen
@@ -27,21 +26,29 @@ def parse_evictions(body: str, policy: str) -> dict[str, int]:
     return totals
 
 
-def main(info_path: Path) -> None:
-    info = json.loads(info_path.read_text(encoding="utf-8"))
-    server = urlsplit(info["server_url"])
+def fetch_evictions(server_url: str, policy: str) -> dict[str, int]:
+    server = urlsplit(server_url)
     metrics_url = urlunsplit((server.scheme, server.netloc, "/metrics", "", ""))
     with urlopen(metrics_url, timeout=10) as response:
-        evictions = parse_evictions(response.read().decode("utf-8"), info["policy"])
+        return parse_evictions(response.read().decode("utf-8"), policy)
 
-    summary_path = Path(info["summary"])
+
+def write_case_evictions(
+    summary_path: Path,
+    server_url: str,
+    policy: str,
+    before: dict[str, int],
+) -> None:
+    after = fetch_evictions(server_url, policy)
+    evictions = {
+        key: after.get(key, 0) - before.get(key, 0)
+        for key in after.keys() | before.keys()
+    }
+    if any(value < 0 for value in evictions.values()):
+        raise ValueError("eviction counter decreased during a case")
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     summary["cached_block_evictions"] = evictions
     summary_path.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(f"cached_block_evictions={evictions}")
-
-
-if __name__ == "__main__":
-    main(Path(sys.argv[1]))

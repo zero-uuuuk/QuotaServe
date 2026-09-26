@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,10 +23,10 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path(__file__).with_name("config.yaml"))
     parser.add_argument("--prepare", action="store_true", help="Build 002's workload from source datasets")
     parser.add_argument("--scenario", default="chat_agent")
-    parser.add_argument("--policy", choices=("lru", "quotaserve"),
-                        help="Result label only; configure the server separately")
+    parser.add_argument("--policy", help="Result label only; configure the server separately")
     parser.add_argument("--server-revision", default="unrecorded")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--result-info-file", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     config_path = args.config.expanduser().resolve()
@@ -40,6 +41,8 @@ def main() -> None:
         return
     if not args.policy:
         parser.error("--policy is required unless --prepare is used")
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", args.policy):
+        parser.error("--policy must be a lowercase name")
     if args.scenario not in config["scenarios"]:
         parser.error(f"unknown scenario {args.scenario!r}; choose from {list(config['scenarios'])}")
     if not workload_path.exists():
@@ -92,6 +95,17 @@ def main() -> None:
     manifest["status"] = "complete" if failed == 0 else "complete_with_errors"
     manifest["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.result_info_file:
+        args.result_info_file.write_text(
+            json.dumps(
+                {
+                    "summary": str(result_dir / "summary.json"),
+                    "server_url": config["client"]["url"],
+                    "policy": args.policy,
+                }
+            ),
+            encoding="utf-8",
+        )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if summary["overall"]["success"] and summary["overall"]["cached_tokens"] == 0:
         print("warning: no cached tokens observed; check prefix-cache metrics", file=sys.stderr)

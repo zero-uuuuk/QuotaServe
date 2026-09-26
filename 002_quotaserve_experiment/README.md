@@ -115,7 +115,7 @@ JJ 클라이언트 터미널에서 현재 서버가 global LRU로 동작함을 �
 ```bash
 cd /home/ubuntu/JJ-distributed-LLM-inference
 source .venv/bin/activate
-python 002_quotaserve_experiment/runner.py \
+./002_quotaserve_experiment/run.sh \
   --scenario chat_agent \
   --policy lru \
   --server-revision "$(git -C ../vllm rev-parse HEAD)"
@@ -128,7 +128,7 @@ python 002_quotaserve_experiment/runner.py \
 ```bash
 cd /home/ubuntu/JJ-distributed-LLM-inference
 source .venv/bin/activate
-python 002_quotaserve_experiment/runner.py \
+./002_quotaserve_experiment/run.sh \
   --scenario chat_agent \
   --policy quotaserve \
   --server-revision "$(git -C ../vllm rev-parse HEAD)"
@@ -138,6 +138,6 @@ python 002_quotaserve_experiment/runner.py \
 
 ## 결과 확인
 
-결과는 `002_quotaserve_experiment/results/<policy>/chat_agent/<UTC 실행 시각>/` 아래에 저장된다. `requests.jsonl`은 요청이 끝날 때마다 기록된다. 모든 요청이 성공하면 `manifest.json`의 `status`는 `complete`, 요청 실패가 있으면 `complete_with_errors`이며 종료 코드는 1이다. 중단된 실행은 요청별 파일만 남을 수 있다.
+결과는 `002_quotaserve_experiment/results/<policy>/chat_agent/<UTC 실행 시각>/` 아래에 저장된다. `requests.jsonl`은 요청이 끝날 때마다 기록된다. `run.sh`는 실험이 끝나면 서버의 `/metrics`를 읽어 선택 경로별 누적 회수 횟수를 `summary.json`의 `cached_block_evictions`에 저장한다. 기본 LRU와 QuotaServe의 global LRU fallback은 `lru`, QuotaServe의 quota 선택은 `quotaserve`로 기록된다. 다른 정책의 이름도 같은 방식으로 저장된다. 빈 uncached block 할당과 외부 KV connector의 강제 삭제는 세지 않는다. 서버를 재사용하면 카운터에 이전 실행도 포함되므로 실험마다 서버를 재시작한다. 모든 요청이 성공하면 `manifest.json`의 `status`는 `complete`, 요청 실패가 있으면 `complete_with_errors`이며 종료 코드는 1이다. 중단된 실행은 요청별 파일만 남을 수 있다.
 
 두 결과의 `manifest.json`에서 `workload_sha256`, `config`, `server_revision`, 완료 상태를 확인한다. `summary.json`의 `by_workload.chat`과 `by_workload.agent`에서 `token_weighted_cache_hit_rate`, `ttft_ms.p95`, `e2e_ms.p95`, `throughput_requests_per_second`, `failed`를 비교한다. 설정 QPS는 세션 시작률로 환산한 명목값이며 실제 처리량은 summary에 기록된다.

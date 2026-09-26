@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
+from tqdm import tqdm
 
 
 def make_schedule(
@@ -140,7 +141,9 @@ async def run(
         timeout=aiohttp.ClientTimeout(total=float(client["timeout_seconds"])),
         connector=aiohttp.TCPConnector(limit=int(client["max_concurrency"])),
     ) as http:
-        with result_path.open("w", encoding="utf-8") as output:
+        with result_path.open("w", encoding="utf-8") as output, tqdm(
+            total=sum(len(records) for _, _, records in schedule), desc="vllm"
+        ) as progress:
             async def run_session(
                 arrival: float, workload: str, records: list[dict[str, Any]]
             ) -> None:
@@ -157,6 +160,7 @@ async def run(
                     results.append(row)
                     output.write(json.dumps(row, ensure_ascii=False) + "\n")
                     output.flush()
+                    progress.update()
                     scheduled_at = row["completed_at"] + float(
                         config["traffic"][workload]["think_seconds"]
                     )

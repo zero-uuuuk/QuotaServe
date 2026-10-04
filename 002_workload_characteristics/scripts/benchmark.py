@@ -7,10 +7,10 @@ from typing import Any
 
 import yaml
 
-from scripts.dataset import load_dataset, normalize_dataset
-from scripts.vllm_benchmark import run_vllm, save_results
-from scripts.summary import save_summary, summarize_results
-from scripts.tokenizer import (
+from dataset import load_dataset, normalize_dataset
+from vllm_benchmark import run_vllm, save_results
+from summary import save_summary, summarize_results
+from tokenizer import (
     load_tokenized_workloads,
     save_tokenized_workloads,
     tokenize_workloads,
@@ -40,7 +40,7 @@ def main() -> None:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path(__file__).with_name("config.yaml"),
+        default=Path(__file__).resolve().parents[1] / "config.yaml",
     )
     parser.add_argument(
         "--workload",

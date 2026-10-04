@@ -55,9 +55,9 @@ text {font-family:"QS Narrow","Arial Narrow",Arial,sans-serif; fill:#080810;}
 <rect id="track-sessions-box" x="75" y="418" width="352" height="48" fill="white" stroke="#151515" stroke-width="1.8" />
 <text id="track-sessions-text" x="251.0" y="449.92" font-size="24" text-anchor="middle" class="">Track queued, running, idle sessions</text>
 <rect id="latest-footprint-box" x="75" y="480" width="352" height="48" fill="white" stroke="#151515" stroke-width="1.8" />
-<text id="latest-footprint-text" x="251.0" y="511.92" font-size="24" text-anchor="middle" class="">Latest session footprint: <tspan class="math">d<tspan baseline-shift="sub" font-size="70%">s</tspan></tspan></text>
+<text id="latest-footprint-text" x="251.0" y="511.92" font-size="24" text-anchor="middle" class="">Session demand: max(<tspan class="math">d<tspan baseline-shift="sub" font-size="70%">s</tspan></tspan>, <tspan class="math">p<tspan baseline-shift="sub" font-size="70%">s</tspan></tspan>)</text>
 <rect id="ewma-box" x="75" y="543" width="352" height="45" fill="white" stroke="#151515" stroke-width="1.8" />
-<text id="ewma-text" x="251.0" y="573.42" font-size="24" text-anchor="middle" class="">EWMA: footprint <tspan class="math">D<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan>, think time <tspan class="math">G<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan></text>
+<text id="ewma-text" x="251.0" y="573.42" font-size="22" text-anchor="middle" class="">EWMA: footprint <tspan class="math">D<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan>; gaps <tspan class="math">G<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan>, <tspan class="math">V<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan></text>
 <rect id="idle-expiry-box" x="75" y="605" width="352" height="49" fill="white" stroke="#151515" stroke-width="1.8" />
 <text id="idle-expiry-text" x="251.0" y="637.42" font-size="24" text-anchor="middle" class="">Expire idle sessions after <tspan class="math">T<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan></text>
 </g>
@@ -79,10 +79,10 @@ text {font-family:"QS Narrow","Arial Narrow",Arial,sans-serif; fill:#080810;}
 <rect id="priority-1-box" x="963" y="412" width="387" height="36" fill="white" stroke="#151515" stroke-width="1.8" />
 <text id="priority-1-text" x="1156.5" y="437.92" font-size="24" text-anchor="middle" class="">1. Uncached free block</text>
 <rect id="priority-2-box" x="963" y="456" width="387" height="39" fill="white" stroke="#151515" stroke-width="1.8" />
-<text id="priority-2-text" x="1156.5" y="483.42" font-size="24" text-anchor="middle" class="">2. Expired-session cache: LRU</text>
+<text id="priority-2-text" x="1156.5" y="483.42" font-size="24" text-anchor="middle" class="">2. Retired cache: LRU</text>
 <rect id="priority-3-box" x="963" y="504" width="387" height="65" fill="white" stroke="#151515" stroke-width="1.8" />
 <text id="priority-3-condition" x="1156.5" y="532" font-size="25" text-anchor="middle" class="">3. Eligible apps: <tspan class="math">n<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan><tspan class="math upright"> + </tspan><tspan class="indicator">1</tspan><tspan class="math upright">[</tspan><tspan class="math">i</tspan><tspan class="math upright"> = </tspan><tspan class="math">a</tspan><tspan class="math upright">] &gt; </tspan><tspan class="math">q<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan></text>
-<text id="priority-3-order" x="1156.5" y="559" font-size="24" text-anchor="middle" class="">Oldest LRU block among eligible apps</text>
+<text id="priority-3-order" x="1156.5" y="559" font-size="22" text-anchor="middle" class="">LRU; within reuse interval → global LRU</text>
 <rect id="priority-4-box" x="963" y="578" width="387" height="40" fill="white" stroke="#151515" stroke-width="1.8" />
 <text id="priority-4-text" x="1156.5" y="605.92" font-size="24" text-anchor="middle" class="">4. If no eligible block: global LRU</text>
 <text id="eviction-condition" x="1156.5" y="654" font-size="22" text-anchor="middle" class="">Only unreferenced cached blocks are evictable</text>
@@ -94,7 +94,7 @@ text {font-family:"QS Narrow","Arial Narrow",Arial,sans-serif; fill:#080810;}
 <text id="quota-label" x="918" y="500" font-size="29" text-anchor="middle" class=""><tspan class="math">q<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan></text>
 <path id="tracker-to-accounting" d="M 251 676 V 762" fill="none" stroke="#101010" stroke-width="2" stroke-linejoin="miter" marker-end="url(#arrow)"/>
 <text id="mapping-label" x="265" y="719" font-size="24" text-anchor="start" class="">Session–block mapping</text>
-<text id="expiration-label" x="265" y="741" font-size="24" text-anchor="start" class="">and expiration</text>
+<text id="expiration-label" x="265" y="741" font-size="24" text-anchor="start" class="">and retirement</text>
 <path id="accounting-to-eviction" d="M 1064 762 V 676" fill="none" stroke="#101010" stroke-width="2" stroke-linejoin="miter" marker-end="url(#arrow)"/>
 <text id="occupancy-label" x="938" y="719" font-size="24" text-anchor="middle" class="">Occupancy + candidates</text>
 <text id="candidates-label" x="938" y="743" font-size="26" text-anchor="middle" class=""><tspan class="math upright">(</tspan><tspan class="math">n<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan><tspan class="math upright">, </tspan><tspan class="math">F<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan><tspan class="math upright">, </tspan><tspan class="math">Z</tspan><tspan class="math upright">)</tspan></text>
@@ -131,10 +131,10 @@ text {font-family:"QS Narrow","Arial Narrow",Arial,sans-serif; fill:#080810;}
 <text id="legend-free-text" x="660" y="929" font-size="24" text-anchor="start" class="">Blank: free</text>
 <text id="accounting-resident" x="978" y="804" font-size="23" text-anchor="start" class=""><tspan class="math">n<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan>: resident blocks</text>
 <text id="accounting-evictable" x="978" y="834" font-size="23" text-anchor="start" class=""><tspan class="math">F<tspan baseline-shift="sub" font-size="70%">i</tspan></tspan>: evictable cached blocks</text>
-<text id="accounting-expired" x="978" y="863" font-size="23" text-anchor="start" class=""><tspan class="math">Z</tspan>: expired-session candidates</text>
+<text id="accounting-expired" x="978" y="863" font-size="23" text-anchor="start" class=""><tspan class="math">Z</tspan>: retired-cache candidates</text>
 <text id="accounting-references" x="978" y="891" font-size="23" text-anchor="start" class="">Session-block references</text>
 <text id="accounting-queues" x="978" y="918" font-size="23" text-anchor="start" class="">Per-application LRU queues</text>
-<text id="accounting-capacity" x="978" y="945" font-size="23" text-anchor="start" class=""><tspan class="math">B</tspan>: total KV blocks</text>
+<text id="accounting-capacity" x="978" y="945" font-size="23" text-anchor="start" class=""><tspan class="math">B</tspan>: usable KV blocks</text>
 </g>
 <path id="executor-kv-read-write" d="M 1402 269 V 983 H 634 V 955" fill="none" stroke="#101010" stroke-width="2.8" stroke-linejoin="miter" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <rect id="kv-label-background" x="1358" y="797" width="140" height="35" fill="white" stroke="none" stroke-width="0" />

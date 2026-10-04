@@ -28,7 +28,6 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 │   └── SHA256SUMS.json               # 고정 입력 해시
 └── results/
     ├── gpu_setup/                    # GPU·패키지·모델 검증과 KV 용량 산정
-    ├── gpu_pilot_lru/                # 부하 설정을 위한 LRU 예비 실행
     ├── gpu_baselines/                # LRU·LFU·FIFO 각 1회
     ├── gpu_validation/               # 최종 QuotaServe 구현 2회
     ├── gpu_comparison.json           # 전체·앱별 지표와 반복별 결과

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ServerConfigurationTest(unittest.TestCase):
     def test_gpu_launch_warmup_and_reset(self):
-        plan = json.loads((ROOT / "configs/gpu_validation.json").read_text())
+        plan = json.loads((ROOT / "configs/gpu_quotaserve.json").read_text())
         process = Mock(pid=123, **{"poll.return_value": None})
         with tempfile.TemporaryDirectory() as folder:
             with (

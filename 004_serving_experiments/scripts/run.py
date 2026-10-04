@@ -19,7 +19,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--config", type=Path, default=replay.ROOT / "configs/gpu_validation.json"
+        "--config", type=Path, default=replay.ROOT / "configs/gpu_quotaserve.json"
     )
     parser.add_argument("--limit", type=int)
     parser.add_argument("--repeats", type=int, default=1)

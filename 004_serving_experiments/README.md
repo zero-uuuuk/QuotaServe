@@ -9,7 +9,7 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 ├── README.md                         # GPU 조건, 결과와 실행 방법
 ├── runner.py                         # 모든 작업의 실행 진입점
 ├── configs/
-│   └── gpu_validation.json           # 모델, KV 용량, 동시 실행 한도
+│   └── gpu_quotaserve.json           # 모델, KV 용량, 동시 실행 한도
 ├── scripts/
 │   ├── prepare_sessions.py           # 원본 데이터 선택·토큰화·세션 도착 시각 생성
 │   ├── prepare_trace.py              # 기존 세션을 다른 모델로 재토큰화
@@ -68,7 +68,7 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
 
 ## 실행
 
-연구 저장소 루트에서 실행한다. 수정 vLLM은 형제 디렉토리의 `../vllm/.venv`에 설치하고 모델은 `../.models/Llama-3.2-3B-Instruct`에 준비한다. 서버 옵션은 [gpu_validation.json](configs/gpu_validation.json)에서 관리한다.
+연구 저장소 루트에서 실행한다. 수정 vLLM은 형제 디렉토리의 `../vllm/.venv`에 설치하고 모델은 `../.models/Llama-3.2-3B-Instruct`에 준비한다. 서버 옵션은 [gpu_quotaserve.json](configs/gpu_quotaserve.json)에서 관리한다.
 
 ```sh
 # 저장된 GPU 결과 검증·재집계: 서버를 시작하지 않는다.

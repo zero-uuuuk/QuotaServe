@@ -1,0 +1,486 @@
+{
+  "requests": 35168,
+  "excluded": 471,
+  "replicas": 8,
+  "capacity_tokens": 65536,
+  "kv_gib": 7,
+  "block_tokens": 512,
+  "alpha": 10,
+  "rho": 0.75,
+  "service_model": "Fixed aggregate speed per instance, equally shared by active requests; not GPU batching or TTFT",
+  "memory_model": "Peak input+output reserved at admission; shared cached prefix pinned once; strict FCFS memory admission",
+  "runs": [
+    {
+      "policy": "cache_first",
+      "concurrent_limit": 1,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 25.145487230193343,
+          "mean_admission_wait_s": 0.802024696355374,
+          "mean_completion_s": 1.2858878483355003
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.964165776596721,
+          "mean_admission_wait_s": 1.4937827665383459,
+          "mean_completion_s": 2.219009286098094
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 38.533262697720915,
+          "mean_admission_wait_s": 0.4538687795248058,
+          "mean_completion_s": 0.8162558141294313
+        }
+      },
+      "mean_pending_cv": 0.8408849148279993,
+      "time_mean_running_per_instance": 0.6009010738119814,
+      "max_running_per_instance": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "mean_active_kv_fraction": 0.17975766750424532,
+      "mean_retained_kv_fraction": 0.8146051044804945,
+      "memory_blocked_admission_checks": 0,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 430292
+    },
+    {
+      "policy": "least_work",
+      "concurrent_limit": 1,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 21.183603753969656,
+          "mean_admission_wait_s": 0.6686218716595985,
+          "mean_completion_s": 1.1713263320885694
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.695435917395766,
+          "mean_admission_wait_s": 0.6828607807653626,
+          "mean_completion_s": 1.409609661456209
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 32.12143502406331,
+          "mean_admission_wait_s": 0.6614555505596897,
+          "mean_completion_s": 1.0514003715869626
+        }
+      },
+      "mean_pending_cv": 0.6819493862647785,
+      "time_mean_running_per_instance": 0.6244056138713154,
+      "max_running_per_instance": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "mean_active_kv_fraction": 0.18208644710227212,
+      "mean_retained_kv_fraction": 0.8124500868310157,
+      "memory_blocked_admission_checks": 0,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 453986
+    },
+    {
+      "policy": "cache_load",
+      "concurrent_limit": 1,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 23.44209134667853,
+          "mean_admission_wait_s": 0.6401671917119276,
+          "mean_completion_s": 1.1321310885636284
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.788086929694379,
+          "mean_admission_wait_s": 0.6405181607896793,
+          "mean_completion_s": 1.3667421712621592
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 35.8166835298056,
+          "mean_admission_wait_s": 0.6399905519786008,
+          "mean_completion_s": 1.0140533383844157
+        }
+      },
+      "mean_pending_cv": 0.7198256015950453,
+      "time_mean_running_per_instance": 0.6110787835209385,
+      "max_running_per_instance": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "mean_active_kv_fraction": 0.18074024039915582,
+      "mean_retained_kv_fraction": 0.8135253683207673,
+      "memory_blocked_admission_checks": 0,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 440479
+    },
+    {
+      "policy": "cache_first",
+      "concurrent_limit": 4,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 24.858411186613157,
+          "mean_admission_wait_s": 0.20859903493122323,
+          "mean_completion_s": 1.2606761396299386
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.967938894744628,
+          "mean_admission_wait_s": 0.10944391305985636,
+          "mean_completion_s": 1.5594694106329299
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 38.053244716166674,
+          "mean_admission_wait_s": 0.2585029592243528,
+          "mean_completion_s": 1.1102960433322036
+        }
+      },
+      "mean_pending_cv": 0.8048018824873072,
+      "time_mean_running_per_instance": 1.306673388098709,
+      "max_running_per_instance": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "mean_active_kv_fraction": 0.3013667325380442,
+      "mean_retained_kv_fraction": 0.6800046957619169,
+      "memory_blocked_admission_checks": 2305,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 431474
+    },
+    {
+      "policy": "least_work",
+      "concurrent_limit": 4,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 18.408479600595214,
+          "mean_admission_wait_s": 0.16745049377569363,
+          "mean_completion_s": 1.3101550679313427
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.47030653457063,
+          "mean_admission_wait_s": 0.18237211118977187,
+          "mean_completion_s": 1.7106470973089016
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 27.654709182960957,
+          "mean_admission_wait_s": 0.15994057142665724,
+          "mean_completion_s": 1.108590856856222
+        }
+      },
+      "mean_pending_cv": 0.6667565578059772,
+      "time_mean_running_per_instance": 1.4193563907521123,
+      "max_running_per_instance": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "mean_active_kv_fraction": 0.31249766612592067,
+      "mean_retained_kv_fraction": 0.6638519315724085,
+      "memory_blocked_admission_checks": 2032,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 460274
+    },
+    {
+      "policy": "cache_load",
+      "concurrent_limit": 4,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 22.422193929183408,
+          "mean_admission_wait_s": 0.15188591616876923,
+          "mean_completion_s": 1.2019243264051587
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.6149427302404105,
+          "mean_admission_wait_s": 0.15578381127846638,
+          "mean_completion_s": 1.6317434878506674
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 34.23507155929635,
+          "mean_admission_wait_s": 0.14992413891726994,
+          "mean_completion_s": 0.9856000207344987
+        }
+      },
+      "mean_pending_cv": 0.7126101479743026,
+      "time_mean_running_per_instance": 1.304253187502713,
+      "max_running_per_instance": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "mean_active_kv_fraction": 0.2950537041808478,
+      "mean_retained_kv_fraction": 0.6844272190843508,
+      "memory_blocked_admission_checks": 1867,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 444293
+    },
+    {
+      "policy": "cache_first",
+      "concurrent_limit": 16,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 24.702918629519637,
+          "mean_admission_wait_s": 0.15720835555425758,
+          "mean_completion_s": 1.348552249947419
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.965423482646023,
+          "mean_admission_wait_s": 0.40791830394866163,
+          "mean_completion_s": 2.2512295209482964
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 37.7962710110936,
+          "mean_admission_wait_s": 0.031028184040377382,
+          "mean_completion_s": 0.8942425043389581
+        }
+      },
+      "mean_pending_cv": 0.817796235889942,
+      "time_mean_running_per_instance": 1.479508870412193,
+      "max_running_per_instance": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        14
+      ],
+      "mean_active_kv_fraction": 0.31761725595186996,
+      "mean_retained_kv_fraction": 0.6567969886417591,
+      "memory_blocked_admission_checks": 5212,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 432010
+    },
+    {
+      "policy": "least_work",
+      "concurrent_limit": 16,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 17.885155188011648,
+          "mean_admission_wait_s": 0.08251491800890669,
+          "mean_completion_s": 1.361009824564798
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.431736882392022,
+          "mean_admission_wait_s": 0.09752995507648006,
+          "mean_completion_s": 1.765131687396897
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 26.80981078900859,
+          "mean_admission_wait_s": 0.07495797834772823,
+          "mean_completion_s": 1.157618749375214
+        }
+      },
+      "mean_pending_cv": 0.6636365282005483,
+      "time_mean_running_per_instance": 1.5880048795418493,
+      "max_running_per_instance": [
+        15,
+        14,
+        14,
+        12,
+        12,
+        13,
+        12,
+        14
+      ],
+      "mean_active_kv_fraction": 0.33140169197367547,
+      "mean_retained_kv_fraction": 0.6398749584614618,
+      "memory_blocked_admission_checks": 3940,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 461580
+    },
+    {
+      "policy": "cache_load",
+      "concurrent_limit": 16,
+      "requests": 35168,
+      "speed_work_units_per_second": 18309.91263120704,
+      "summary": {
+        "all": {
+          "requests": 35168,
+          "hit_pct": 22.183604812008728,
+          "mean_admission_wait_s": 0.06973925670590618,
+          "mean_completion_s": 1.2301563740438874
+        },
+        "0": {
+          "requests": 11774,
+          "hit_pct": 4.591884786003199,
+          "mean_admission_wait_s": 0.08424544190753308,
+          "mean_completion_s": 1.6680903907627282
+        },
+        "1": {
+          "requests": 23394,
+          "hit_pct": 33.8535045426727,
+          "mean_admission_wait_s": 0.06243841783423159,
+          "mean_completion_s": 1.0097479311590607
+        }
+      },
+      "mean_pending_cv": 0.7112457386048313,
+      "time_mean_running_per_instance": 1.4413786966435163,
+      "max_running_per_instance": [
+        15,
+        15,
+        16,
+        14,
+        16,
+        16,
+        14,
+        16
+      ],
+      "mean_active_kv_fraction": 0.30848615837641963,
+      "mean_retained_kv_fraction": 0.665008926181325,
+      "memory_blocked_admission_checks": 3428,
+      "peak_pool_blocks": [
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "evicted_blocks": 444868
+    }
+  ],
+  "source_sha256": {
+    "simulate.py": "7cf2506cc4fbff3cc7d787f5503b8f35cccc837a2912b76a7887c74c64cbe9cc",
+    "trace_loader.py": "a2fa677e12d558e2eca9fc317055cbb3f72c169a2d5140c2fe3700227e88f900"
+  }
+}

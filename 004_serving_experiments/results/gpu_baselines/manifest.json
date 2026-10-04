@@ -1,0 +1,439 @@
+{
+  "status": "complete",
+  "started_at": 1791105814.0089562,
+  "sessions": 180,
+  "max_num_seqs": 64,
+  "repeats": 1,
+  "policies": [
+    "lru",
+    "lfu",
+    "fifo"
+  ],
+  "session_metadata": "Same explicit session IDs for both policies; no end-of-session or future-turn information",
+  "input_sha256": "fc343eddd2b62c37a62a7419437a3397e4a3db5394d1e919ecc12755a9a2d9fe",
+  "trace_source": "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/workloads/gpu_180sessions_10turns.json",
+  "plan": {
+    "model": "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+    "model_revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+    "python": "vllm/.venv/bin/python",
+    "max_num_seqs": 64,
+    "startup_timeout_s": 1200,
+    "server_args": [
+      "--dtype",
+      "bfloat16",
+      "--kv-cache-memory-bytes",
+      "13713014784",
+      "--max-model-len",
+      "16384",
+      "--block-size",
+      "16",
+      "--max-num-batched-tokens",
+      "4096",
+      "--enable-prefix-caching",
+      "--enable-prompt-tokens-details",
+      "--no-enable-log-requests"
+    ],
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1",
+      "HF_HUB_OFFLINE": "1",
+      "QUOTASERVE_SESSION_IDLE_TTL_S": "60"
+    }
+  },
+  "runs": [
+    {
+      "repeat": 0,
+      "policy": "lru",
+      "elapsed_s": 444.464962649,
+      "summary": {
+        "all": {
+          "requests": 1800,
+          "cache_hit_rate": 0.6463800307083285,
+          "ttft_ms_mean": 424.6380321861163,
+          "ttft_ms_p50": 234.93837949990848,
+          "ttft_ms_p95": 1632.3626789999253
+        },
+        "chat": {
+          "requests": 600,
+          "cache_hit_rate": 0.16792952857302826,
+          "ttft_ms_mean": 557.6800955550141,
+          "ttft_ms_p50": 291.9200414999068,
+          "ttft_ms_p95": 2118.7282949999826
+        },
+        "agent": {
+          "requests": 1200,
+          "cache_hit_rate": 0.7498689299689922,
+          "ttft_ms_mean": 358.11700050166735,
+          "ttft_ms_p50": 210.0068069998997,
+          "ttft_ms_p95": 1099.488642000324
+        }
+      },
+      "observed": {
+        "max_server_running": 64.0,
+        "max_server_waiting": 14.0,
+        "max_active_kv_fraction": 0.9990631691648822,
+        "sampled_mean_server_running": 31.615909090909092,
+        "apps": {
+          "chat": {
+            "max_thinking_sessions": 48,
+            "max_thinking_footprint_blocks_upper_bound": 2672
+          },
+          "agent": {
+            "max_thinking_sessions": 13,
+            "max_thinking_footprint_blocks_upper_bound": 1330
+          }
+        },
+        "metric_samples": 440
+      },
+      "evictions": {
+        "lru": 58385
+      },
+      "command": [
+        "/home/ubuntu/vllm/.venv/bin/python",
+        "-m",
+        "vllm.entrypoints.openai.api_server",
+        "--model",
+        "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+        "--served-model-name",
+        "quotaserve",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8146",
+        "--max-num-seqs",
+        "64",
+        "--dtype",
+        "bfloat16",
+        "--kv-cache-memory-bytes",
+        "13713014784",
+        "--max-model-len",
+        "16384",
+        "--block-size",
+        "16",
+        "--max-num-batched-tokens",
+        "4096",
+        "--enable-prefix-caching",
+        "--enable-prompt-tokens-details",
+        "--no-enable-log-requests"
+      ],
+      "max_logged_session_counts": {
+        "chat": 0,
+        "agent": 0
+      },
+      "final_quota_log_lines": []
+    },
+    {
+      "repeat": 0,
+      "policy": "lfu",
+      "elapsed_s": 520.0852083950003,
+      "summary": {
+        "all": {
+          "requests": 1800,
+          "cache_hit_rate": 0.3420481318408693,
+          "ttft_ms_mean": 1763.0081197049979,
+          "ttft_ms_p50": 519.7806880000826,
+          "ttft_ms_p95": 6526.520815000367
+        },
+        "chat": {
+          "requests": 600,
+          "cache_hit_rate": 0.05703407860848792,
+          "ttft_ms_mean": 2133.853055163323,
+          "ttft_ms_p50": 1232.0818594998855,
+          "ttft_ms_p95": 6498.4097290002865
+        },
+        "agent": {
+          "requests": 1200,
+          "cache_hit_rate": 0.4036967047051492,
+          "ttft_ms_mean": 1577.5856519758354,
+          "ttft_ms_p50": 388.00142000013693,
+          "ttft_ms_p95": 6526.520815000367
+        }
+      },
+      "observed": {
+        "max_server_running": 64.0,
+        "max_server_waiting": 32.0,
+        "max_active_kv_fraction": 0.9997323340471093,
+        "sampled_mean_server_running": 35.49126213592233,
+        "apps": {
+          "chat": {
+            "max_thinking_sessions": 38,
+            "max_thinking_footprint_blocks_upper_bound": 2304
+          },
+          "agent": {
+            "max_thinking_sessions": 14,
+            "max_thinking_footprint_blocks_upper_bound": 1350
+          }
+        },
+        "metric_samples": 515
+      },
+      "evictions": {
+        "lru": 0,
+        "lfu": 104598
+      },
+      "command": [
+        "/home/ubuntu/vllm/.venv/bin/python",
+        "-m",
+        "vllm.entrypoints.openai.api_server",
+        "--model",
+        "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+        "--served-model-name",
+        "quotaserve",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8146",
+        "--max-num-seqs",
+        "64",
+        "--dtype",
+        "bfloat16",
+        "--kv-cache-memory-bytes",
+        "13713014784",
+        "--max-model-len",
+        "16384",
+        "--block-size",
+        "16",
+        "--max-num-batched-tokens",
+        "4096",
+        "--enable-prefix-caching",
+        "--enable-prompt-tokens-details",
+        "--no-enable-log-requests"
+      ],
+      "max_logged_session_counts": {
+        "chat": 0,
+        "agent": 0
+      },
+      "final_quota_log_lines": []
+    },
+    {
+      "repeat": 0,
+      "policy": "fifo",
+      "elapsed_s": 505.0029394580001,
+      "summary": {
+        "all": {
+          "requests": 1800,
+          "cache_hit_rate": 0.4155290714775552,
+          "ttft_ms_mean": 1189.334143661669,
+          "ttft_ms_p50": 411.3491749997138,
+          "ttft_ms_p95": 4749.13704499977
+        },
+        "chat": {
+          "requests": 600,
+          "cache_hit_rate": 0.14482475458176253,
+          "ttft_ms_mean": 1422.8290381166653,
+          "ttft_ms_p50": 753.9809175002574,
+          "ttft_ms_p95": 4976.886447000197
+        },
+        "agent": {
+          "requests": 1200,
+          "cache_hit_rate": 0.47408244670785893,
+          "ttft_ms_mean": 1072.5866964341708,
+          "ttft_ms_p50": 320.8583160001126,
+          "ttft_ms_p95": 4668.752187000337
+        }
+      },
+      "observed": {
+        "max_server_running": 64.0,
+        "max_server_waiting": 27.0,
+        "max_active_kv_fraction": 1.0,
+        "sampled_mean_server_running": 34.668,
+        "apps": {
+          "chat": {
+            "max_thinking_sessions": 42,
+            "max_thinking_footprint_blocks_upper_bound": 2261
+          },
+          "agent": {
+            "max_thinking_sessions": 15,
+            "max_thinking_footprint_blocks_upper_bound": 1323
+          }
+        },
+        "metric_samples": 500
+      },
+      "evictions": {
+        "lru": 0,
+        "fifo": 94792
+      },
+      "command": [
+        "/home/ubuntu/vllm/.venv/bin/python",
+        "-m",
+        "vllm.entrypoints.openai.api_server",
+        "--model",
+        "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+        "--served-model-name",
+        "quotaserve",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8146",
+        "--max-num-seqs",
+        "64",
+        "--dtype",
+        "bfloat16",
+        "--kv-cache-memory-bytes",
+        "13713014784",
+        "--max-model-len",
+        "16384",
+        "--block-size",
+        "16",
+        "--max-num-batched-tokens",
+        "4096",
+        "--enable-prefix-caching",
+        "--enable-prompt-tokens-details",
+        "--no-enable-log-requests"
+      ],
+      "max_logged_session_counts": {
+        "chat": 0,
+        "agent": 0
+      },
+      "final_quota_log_lines": []
+    }
+  ],
+  "comparisons": [
+    {
+      "repeat": 0,
+      "baseline": "lru",
+      "paired_requests": 1800,
+      "output_token_mismatches": {
+        "lfu": 638,
+        "fifo": 636
+      },
+      "apps": {
+        "all": {
+          "lru": {
+            "requests": 1800,
+            "cache_hit_rate": 0.6463800307083285,
+            "ttft_ms_mean": 424.6380321861163,
+            "ttft_ms_p50": 234.93837949990848,
+            "ttft_ms_p95": 1632.3626789999253
+          },
+          "lfu": {
+            "requests": 1800,
+            "cache_hit_rate": 0.3420481318408693,
+            "ttft_ms_mean": 1763.0081197049979,
+            "ttft_ms_p50": 519.7806880000826,
+            "ttft_ms_p95": 6526.520815000367
+          },
+          "fifo": {
+            "requests": 1800,
+            "cache_hit_rate": 0.4155290714775552,
+            "ttft_ms_mean": 1189.334143661669,
+            "ttft_ms_p50": 411.3491749997138,
+            "ttft_ms_p95": 4749.13704499977
+          },
+          "versus_baseline": {
+            "lfu": {
+              "ttft_reduction_pct": -315.1790433439749,
+              "hit_gain_pp": -30.43318988674592
+            },
+            "fifo": {
+              "ttft_reduction_pct": -180.0818705613234,
+              "hit_gain_pp": -23.085095923077333
+            }
+          }
+        },
+        "chat": {
+          "lru": {
+            "requests": 600,
+            "cache_hit_rate": 0.16792952857302826,
+            "ttft_ms_mean": 557.6800955550141,
+            "ttft_ms_p50": 291.9200414999068,
+            "ttft_ms_p95": 2118.7282949999826
+          },
+          "lfu": {
+            "requests": 600,
+            "cache_hit_rate": 0.05703407860848792,
+            "ttft_ms_mean": 2133.853055163323,
+            "ttft_ms_p50": 1232.0818594998855,
+            "ttft_ms_p95": 6498.4097290002865
+          },
+          "fifo": {
+            "requests": 600,
+            "cache_hit_rate": 0.14482475458176253,
+            "ttft_ms_mean": 1422.8290381166653,
+            "ttft_ms_p50": 753.9809175002574,
+            "ttft_ms_p95": 4976.886447000197
+          },
+          "versus_baseline": {
+            "lfu": {
+              "ttft_reduction_pct": -282.6303058278727,
+              "hit_gain_pp": -11.089544996454034
+            },
+            "fifo": {
+              "ttft_reduction_pct": -155.13355227438018,
+              "hit_gain_pp": -2.3104773991265732
+            }
+          }
+        },
+        "agent": {
+          "lru": {
+            "requests": 1200,
+            "cache_hit_rate": 0.7498689299689922,
+            "ttft_ms_mean": 358.11700050166735,
+            "ttft_ms_p50": 210.0068069998997,
+            "ttft_ms_p95": 1099.488642000324
+          },
+          "lfu": {
+            "requests": 1200,
+            "cache_hit_rate": 0.4036967047051492,
+            "ttft_ms_mean": 1577.5856519758354,
+            "ttft_ms_p50": 388.00142000013693,
+            "ttft_ms_p95": 6526.520815000367
+          },
+          "fifo": {
+            "requests": 1200,
+            "cache_hit_rate": 0.47408244670785893,
+            "ttft_ms_mean": 1072.5866964341708,
+            "ttft_ms_p50": 320.8583160001126,
+            "ttft_ms_p95": 4668.752187000337
+          },
+          "versus_baseline": {
+            "lfu": {
+              "ttft_reduction_pct": -340.5224130007451,
+              "hit_gain_pp": -34.6172225263843
+            },
+            "fifo": {
+              "ttft_reduction_pct": -199.50733836473563,
+              "hit_gain_pp": -27.57864832611333
+            }
+          }
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/run.py": "e2ddb139e6e8f9411a35873e0bda401e8bedbdc5c0e240e2c42e9c31bb84c114",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/replay.py": "cbea1bdf18e70759f0097e4bad6fb014428f0d34b52ff7da503ca98f6f3d81d0",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/client.py": "026061027952e8326079338e7bfd98e0aeb79031fe0e9dedfe43794cf98249a4",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/server.py": "fcc28597067cb7c4e5ca20a7c5d678845084ab093b83d0643e1109eff28b5343",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/metrics.py": "a083057c637276b39e743fbbf9ad1926329d25fe42d1577ccbdb453ca2648384",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/runner.py": "34ee78bf7b6e57696be4a0222e6ad04efe46b5a08e7b817fadc3f4b4d80c4908",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/prepare_sessions.py": "7f672493ad4df6ad97f8d79c48b0cc3d98fdd35cb6fc00bcdba0f99e837ab22d",
+    "/home/ubuntu/JJ-distributed-LLM-inference/002_workload_characteristics/scripts/dataset.py": "e38c8b8dfe9fd6716d73d70261f44bb4b3862b8a8721db5c38da0b6a49f4521f",
+    "/home/ubuntu/vllm/vllm/v1/request.py": "6bee34df87f986090a611f2125e1cbca9f2b8486adbb35dcd93e2a86e41fa4e4",
+    "/home/ubuntu/vllm/vllm/v1/core/quota_serve.py": "ec729c49d4e8e58b6ad83a0c8ad595707bca34534b7551f297a8d3516ee4738f",
+    "/home/ubuntu/vllm/vllm/v1/core/eviction_policy.py": "0dd4cf696ee38ce43217888c123636c3381815b2e7b13398216df72aaa454ca3",
+    "/home/ubuntu/vllm/vllm/v1/core/block_pool.py": "c6345050fa5bb20e24e262496ff80fa7efda3bb8cd29422f634bf48ef52f77dd",
+    "/home/ubuntu/vllm/vllm/v1/core/sched/scheduler.py": "bc1861e0da5d97857b4652a6933be24e842cea3438ff8b08c6675645e2e8fe50"
+  },
+  "workload": {
+    "sessions_by_app": {
+      "chat": 60,
+      "agent": 120
+    },
+    "requests_by_app": {
+      "chat": 600,
+      "agent": 1200
+    },
+    "turns_per_session": 10,
+    "arrivals": "Fixed session start offsets in trace.json; sequential turns after response completion",
+    "session_start_range_s": [
+      0.9287601437150179,
+      173.4327138412389
+    ],
+    "think_seconds": {
+      "chat": 20,
+      "agent": 1
+    },
+    "output": "Original reference token lengths; generated text not fed to next turn"
+  },
+  "trace_selection_sha256": "5cec1a4c94d440191c7cbf1c59cf4fbc41567da8ff30361eb69e6d72cb100456",
+  "collection_note": "Preserved LRU, LFU and FIFO baseline runs. Superseded QuotaServe trial removed at user request; retained raw records are unchanged."
+}

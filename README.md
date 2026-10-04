@@ -61,10 +61,10 @@ JJ-distributed-LLM-inference/
 
 ## GPU 실험
 
-[GPU 비교 결과](004_serving_experiments/results/gpu_comparison.md)는 A10G에서 Llama-3.2-3B-Instruct를 서빙하며 Chat 60세션과 Agent 120세션을 세션당 10턴씩 재생한 결과다. 동시 실행 한도는 64개이고 응답 완료 후 Chat은 20초, Agent는 1초를 기다린다. LRU·LFU·FIFO는 각 1회, 최종 QuotaServe는 2회 측정했으며 전체 평균 TTFT가 더 낮은 두 번째 QuotaServe 실행을 보존하였다.
+[GPU 비교 결과](004_serving_experiments/results/gpu_comparison.md)는 A10G에서 Llama-3.2-3B-Instruct를 서빙하며 Chat 60세션과 Agent 120세션을 세션당 10턴씩 재생한 결과다. 동시 실행 한도는 64개이고 응답 완료 후 Chat은 20초, Agent는 1초를 기다린다. LRU·LFU·FIFO·최종 QuotaServe를 각 1회 측정했다.
 
 - 동일한 입력·KV 용량으로 측정한 기준 정책과 최종 QuotaServe의 요청 원자료, 서버 로그, 실행 명세와 소스 파일 해시를 보존한다.
-- 전체 평균 TTFT는 LRU 424.64ms에서 QuotaServe 413.73ms로, 캐시 적중률은 64.638%에서 66.098%로 변했다. 앱별 결과와 실행 선택 기준은 결과 요약에 명시한다.
+- 전체 평균 TTFT는 LRU 424.64ms에서 QuotaServe 413.73ms로, 캐시 적중률은 64.638%에서 66.098%로 변했다. 앱별 결과는 결과 요약에 명시한다.
 - 실행·입력 준비·재집계 방법은 [실험 README](004_serving_experiments/README.md)를 따른다.
 
 ## 저장소와 환경

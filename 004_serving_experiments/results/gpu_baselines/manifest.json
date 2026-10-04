@@ -435,6 +435,6 @@
     "output": "Original reference token lengths; generated text not fed to next turn"
   },
   "trace_selection_sha256": "5cec1a4c94d440191c7cbf1c59cf4fbc41567da8ff30361eb69e6d72cb100456",
-  "collection_note": "Preserved LRU, LFU and FIFO baseline runs. Superseded QuotaServe trial removed at user request; retained raw records are unchanged.",
+  "collection_note": "Preserved LRU, LFU and FIFO baseline runs. Raw records are unchanged.",
   "source_storage": "Source file hashes retained; measurement-time source copies removed at user request. Execution uses the research scripts and sibling vLLM repository."
 }

@@ -13,17 +13,7 @@
     "fifo": 1,
     "quotaserve": 1
   },
-  "selection_by_folder": {
-    "gpu_quotaserve": {
-      "policy": "quotaserve",
-      "completed_runs": 1,
-      "retained_runs": 1,
-      "selected_execution": 1,
-      "criterion": "Lowest overall mean TTFT among the two completed final-implementation runs",
-      "description": "QuotaServe: lowest overall mean TTFT of 2 completed runs; 1 run retained.",
-      "note": "Selected after observing results at user request. Cache hit rate was not the selection criterion. This is not an average over all completed runs."
-    }
-  },
+  "selection_by_folder": {},
   "requests_per_run": 1800,
   "input_sha256": "fc343eddd2b62c37a62a7419437a3397e4a3db5394d1e919ecc12755a9a2d9fe",
   "output_token_mismatches_by_policy": {

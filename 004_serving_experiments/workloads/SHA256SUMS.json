@@ -1,6 +1,4 @@
 {
   "gpu_180sessions_10turns.json": "fc343eddd2b62c37a62a7419437a3397e4a3db5394d1e919ecc12755a9a2d9fe",
-  "gpu_180sessions_10turns.selection.json": "5cec1a4c94d440191c7cbf1c59cf4fbc41567da8ff30361eb69e6d72cb100456",
-  "gpu_600sessions_10turns.json": "2d334c5499a3a6dc9437e377139eb1e52e4656dfa1ea235d04e5189763a99afc",
-  "gpu_600sessions_10turns.selection.json": "522007b3e78e6b9a2dd67a02288c6a1fd04ff944d64636742ba01873434b2d42"
+  "gpu_180sessions_10turns.selection.json": "5cec1a4c94d440191c7cbf1c59cf4fbc41567da8ff30361eb69e6d72cb100456"
 }

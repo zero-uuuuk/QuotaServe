@@ -24,7 +24,6 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 │   └── test_*.py                     # 전송·집계·입력 준비·실행 설정 검사
 ├── workloads/
 │   ├── gpu_180sessions_10turns.json   # 측정한 180세션·1,800요청
-│   ├── gpu_600sessions_10turns.json   # 확장용 600세션·6,000요청 (미측정)
 │   ├── *.selection.json              # 원본 데이터 버전, 선택·도착 조건
 │   └── SHA256SUMS.json               # 고정 입력 해시
 └── results/
@@ -92,14 +91,14 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 
 다른 결과를 분석하려면 `analyze --runs <폴더> [<폴더> ...]`를 사용한다. 여러 폴더를 합칠 때 입력과 자원 조건이 같은지 검사하고 정책별 실제 반복 횟수를 표시한다. p95는 요청 원자료를 합쳐 다시 계산한다. `plot`도 같은 `--runs`를 받으며 `--output-dir`로 저장 위치를 바꿀 수 있다.
 
-## 규모 확장과 모델 변경
+## 입력 준비와 모델 변경
 
-600세션 입력은 준비되어 있으며 아직 측정하지 않았다. 같은 자원에서 실행하려면 `run --trace 004_serving_experiments/workloads/gpu_600sessions_10turns.json --output <새 경로>`를 사용한다. 새 표본을 만들 때에는 다음과 같이 세션 수와 도착률을 지정한다.
+새 표본은 Chat 60세션과 Agent 120세션을 기준으로 준비한다.
 
 ```sh
 ../vllm/.venv/bin/python 004_serving_experiments/runner.py prepare-sessions \
   --model ../.models/Llama-3.2-3B-Instruct \
-  --chat-sessions 200 --agent-sessions 400 --turns 10 --session-rate 1 \
+  --chat-sessions 60 --agent-sessions 120 --turns 10 --session-rate 1 \
   --output 004_serving_experiments/workloads/gpu_new.json
 
 # 기존 세션·도착 시각을 유지하고 다른 모델로 재토큰화

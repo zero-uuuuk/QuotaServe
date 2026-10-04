@@ -27,9 +27,19 @@ def main():
     command = (
         [str(scripts / script)]
         if script
-        else ["-m", "unittest", "discover", "-s", str(scripts), "-p", "test_*.py"]
+        else [
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            str(scripts.parent / "tests"),
+            "-p",
+            "test_*.py",
+        ]
     )
-    return subprocess.call([sys.executable, *command, *args.args])
+    return subprocess.call(
+        [sys.executable, *command, *args.args], cwd=scripts if not script else None
+    )
 
 
 if __name__ == "__main__":

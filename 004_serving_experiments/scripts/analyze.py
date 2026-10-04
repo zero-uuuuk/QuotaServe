@@ -193,6 +193,11 @@ def analyze_many(folders):
         policies=policies,
         baseline=baseline,
         repeats_by_policy=repeats,
+        selection_by_folder={
+            f.name: m["run_selection"]
+            for f, m in zip(folders, manifests)
+            if "run_selection" in m
+        },
         requests_per_run=count,
         input_sha256=reference["input_sha256"],
         saved_sources_verified=True,

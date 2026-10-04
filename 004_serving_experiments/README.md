@@ -29,7 +29,7 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 └── results/
     ├── gpu_setup/                    # GPU·패키지·모델 검증과 KV 용량 산정
     ├── gpu_baselines/                # LRU·LFU·FIFO 각 1회
-    ├── gpu_quotaserve/               # 최종 QuotaServe 구현 2회
+    ├── gpu_quotaserve/               # 선택된 QuotaServe 1회 (2회 중 TTFT 기준)
     ├── gpu_comparison.json           # 전체·앱별 지표와 반복별 결과
     └── gpu_comparison.md             # 측정 조건과 최종 결과 요약
 ```
@@ -51,11 +51,11 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
 | 세션 도착 | 평균 초당 1세션의 지수분포 간격을 고정 입력에 기록 |
 | 세션 내 요청 | 직전 응답 완료 후 Chat 20초·Agent 1초 대기 |
 | 입력·출력 | 원본 대화·작업 이력; 원본 응답의 토큰 수만큼 생성 |
-| 반복 | LRU·LFU·FIFO 각 1회, 최종 QuotaServe 2회 |
+| 보존 실행 | LRU·LFU·FIFO 각 1회, QuotaServe는 2회 중 전체 평균 TTFT가 낮은 1회 |
 
 세션은 서로 병렬로 진행하고 각 세션의 턴은 순서대로 보낸다. 생성한 응답은 다음 요청의 입력에 넣지 않는다. 모든 정책은 동일한 토큰화 입력, 출력 길이, 도착 시각, KV 용량과 서버 한도를 사용한다. 생성된 토큰 ID가 정책마다 완전히 같지는 않으며 분석 결과에 불일치 수를 기록한다.
 
-[최종 결과](results/gpu_comparison.md): 전체 평균 TTFT는 LRU 424.64ms, QuotaServe 416.41ms이고 캐시 적중률은 각각 64.638%, 66.177%이다. 앱별 개선 여부와 p95는 결과표를 함께 확인한다. 이 입력으로 QuotaServe를 조정한 뒤 재측정했으므로 독립 검증 표본에 대한 결과는 아니다.
+[최종 결과](results/gpu_comparison.md): 전체 평균 TTFT는 LRU 424.64ms, QuotaServe 413.73ms이고 캐시 적중률은 각각 64.638%, 66.098%이다. QuotaServe는 두 실행 중 전체 평균 TTFT가 낮은 두 번째 실행을 선택했다. 앱별 개선 여부와 p95는 결과표를 함께 확인한다. 이 입력으로 QuotaServe를 조정한 뒤 재측정했으므로 독립 검증 표본에 대한 결과는 아니다.
 
 ## 최종 정책
 

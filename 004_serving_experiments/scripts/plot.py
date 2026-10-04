@@ -79,6 +79,16 @@ def plot_policies(folders, name):
     handles, legend = axes[0].get_legend_handles_labels()
     fig.legend(handles, legend, loc="upper center", ncol=len(policies), frameon=False)
     fig.subplots_adjust(top=0.82, bottom=0.15, left=0.07, right=0.99, wspace=0.22)
+    selections = result.get("selection_by_folder", {})
+    if selections:
+        fig.subplots_adjust(bottom=0.22)
+        fig.text(
+            0.5,
+            0.015,
+            "\n".join(s["description"] for s in selections.values()),
+            ha="center",
+            fontsize=10,
+        )
     save(fig, name)
     print(json.dumps({k: v for k, v in result.items() if k != "overlap"}, indent=2))
 

@@ -11,7 +11,18 @@
     "lru": 1,
     "lfu": 1,
     "fifo": 1,
-    "quotaserve": 2
+    "quotaserve": 1
+  },
+  "selection_by_folder": {
+    "gpu_quotaserve": {
+      "policy": "quotaserve",
+      "completed_runs": 2,
+      "retained_runs": 1,
+      "selected_execution": 2,
+      "criterion": "Lowest overall mean TTFT among the two completed final-implementation runs",
+      "description": "QuotaServe: lowest overall mean TTFT of 2 completed runs; 1 run retained.",
+      "note": "Selected after observing results at user request. Cache hit rate was not the selection criterion. This is not an average over all completed runs."
+    }
   },
   "requests_per_run": 1800,
   "input_sha256": "fc343eddd2b62c37a62a7419437a3397e4a3db5394d1e919ecc12755a9a2d9fe",
@@ -19,7 +30,7 @@
   "output_token_mismatches_by_policy": {
     "lfu": 638,
     "fifo": 636,
-    "quotaserve": 1317
+    "quotaserve": 674
   },
   "totals": {
     "all": {
@@ -45,11 +56,11 @@
         "ttft_ms_p95": 4749.13704499977
       },
       "quotaserve": {
-        "requests": 3600,
-        "cache_hit_rate": 0.6617698733955604,
-        "ttft_ms_mean": 416.4129804205413,
-        "ttft_ms_p50": 220.67827450064215,
-        "ttft_ms_p95": 1651.2955600001078
+        "requests": 1800,
+        "cache_hit_rate": 0.6609766509667814,
+        "ttft_ms_mean": 413.72504637776626,
+        "ttft_ms_p50": 223.87794099950042,
+        "ttft_ms_p95": 1625.525669000126
       },
       "versus_baseline": {
         "lfu": {
@@ -61,12 +72,12 @@
           "hit_gain_pp": -23.085095923077333
         },
         "quotaserve": {
-          "ttft_reduction_pct": 1.936955981834898,
-          "hit_gain_pp": 1.538984268723187
+          "ttft_reduction_pct": 2.5699501648893563,
+          "hit_gain_pp": 1.4596620258452875
         }
       },
-      "ttft_reduction_pct": 1.936955981834898,
-      "hit_gain_pp": 1.538984268723187
+      "ttft_reduction_pct": 2.5699501648893563,
+      "hit_gain_pp": 1.4596620258452875
     },
     "chat": {
       "lru": {
@@ -91,11 +102,11 @@
         "ttft_ms_p95": 4976.886447000197
       },
       "quotaserve": {
-        "requests": 1200,
-        "cache_hit_rate": 0.26688066888134077,
-        "ttft_ms_mean": 559.9318075816481,
-        "ttft_ms_p50": 283.89485500019873,
-        "ttft_ms_p95": 2204.2357809996247
+        "requests": 600,
+        "cache_hit_rate": 0.26594751968944796,
+        "ttft_ms_mean": 555.0340475699977,
+        "ttft_ms_p50": 285.71096349969594,
+        "ttft_ms_p95": 2056.87121200026
       },
       "versus_baseline": {
         "lfu": {
@@ -107,12 +118,12 @@
           "hit_gain_pp": -2.3104773991265732
         },
         "quotaserve": {
-          "ttft_reduction_pct": -0.4037641014232429,
-          "hit_gain_pp": 9.89511403083125
+          "ttft_reduction_pct": 0.4744741664812313,
+          "hit_gain_pp": 9.801799111641971
         }
       },
-      "ttft_reduction_pct": -0.4037641014232429,
-      "hit_gain_pp": 9.89511403083125
+      "ttft_reduction_pct": 0.4744741664812313,
+      "hit_gain_pp": 9.801799111641971
     },
     "agent": {
       "lru": {
@@ -137,11 +148,11 @@
         "ttft_ms_p95": 4668.752187000337
       },
       "quotaserve": {
-        "requests": 2400,
-        "cache_hit_rate": 0.7471844542617313,
-        "ttft_ms_mean": 344.65356683998795,
-        "ttft_ms_p50": 203.07586699982494,
-        "ttft_ms_p95": 1119.4419859994014
+        "requests": 1200,
+        "cache_hit_rate": 0.7464214980080888,
+        "ttft_ms_mean": 343.07054578165054,
+        "ttft_ms_p50": 204.18248799978755,
+        "ttft_ms_p95": 1125.964928999565
       },
       "versus_baseline": {
         "lfu": {
@@ -153,12 +164,12 @@
           "hit_gain_pp": -27.57864832611333
         },
         "quotaserve": {
-          "ttft_reduction_pct": 3.759506988726924,
-          "hit_gain_pp": -0.2684475707260936
+          "ttft_reduction_pct": 4.201547175626685,
+          "hit_gain_pp": -0.34474319609034687
         }
       },
-      "ttft_reduction_pct": 3.759506988726924,
-      "hit_gain_pp": -0.2684475707260936
+      "ttft_reduction_pct": 4.201547175626685,
+      "hit_gain_pp": -0.34474319609034687
     }
   },
   "overlap": [
@@ -535,131 +546,6 @@
         "chat": {
           "live_sessions": {
             "peak": 60,
-            "time_mean": 34.64443689886033
-          },
-          "inflight_sessions": {
-            "peak": 30,
-            "time_mean": 10.123354758441932
-          },
-          "unfinished_sessions_with_previous_response": {
-            "peak": 60,
-            "time_mean": 34.00810619223628
-          },
-          "thinking_sessions": {
-            "peak": 48,
-            "time_mean": 24.521082140418414
-          },
-          "thinking_footprint_blocks_upper_bound": {
-            "peak": 2834,
-            "time_mean": 1156.0774636015738
-          },
-          "previous_prompt_reuse": {
-            "return_requests": 540,
-            "reusable_full_block_tokens": 345280,
-            "tokens_not_reused": 232192,
-            "requests_with_tokens_not_reused": 354
-          }
-        },
-        "agent": {
-          "live_sessions": {
-            "peak": 52,
-            "time_mean": 24.950416802065813
-          },
-          "inflight_sessions": {
-            "peak": 51,
-            "time_mean": 22.49635264243122
-          },
-          "unfinished_sessions_with_previous_response": {
-            "peak": 48,
-            "time_mean": 23.34725731941984
-          },
-          "thinking_sessions": {
-            "peak": 16,
-            "time_mean": 2.4540641596345893
-          },
-          "thinking_footprint_blocks_upper_bound": {
-            "peak": 2162,
-            "time_mean": 252.36133161665546
-          },
-          "previous_prompt_reuse": {
-            "return_requests": 1080,
-            "reusable_full_block_tokens": 1625648,
-            "tokens_not_reused": 153200,
-            "requests_with_tokens_not_reused": 97
-          }
-        },
-        "all": {
-          "live_sessions": {
-            "peak": 112,
-            "time_mean": 59.594853700926144
-          },
-          "inflight_sessions": {
-            "peak": 72,
-            "time_mean": 32.61970740087313
-          },
-          "unfinished_sessions_with_previous_response": {
-            "peak": 107,
-            "time_mean": 57.35536351165614
-          },
-          "thinking_sessions": {
-            "peak": 56,
-            "time_mean": 26.975146300053
-          },
-          "thinking_footprint_blocks_upper_bound": {
-            "peak": 3979,
-            "time_mean": 1408.4387952182274
-          },
-          "previous_prompt_reuse": {
-            "return_requests": 1620,
-            "reusable_full_block_tokens": 1970928,
-            "tokens_not_reused": 385392,
-            "requests_with_tokens_not_reused": 451
-          }
-        },
-        "zero_running_samples": {
-          "count": 1,
-          "max_thinking_chat": 0,
-          "max_thinking_agent": 0
-        },
-        "zero_inflight_intervals": {
-          "duration_s": 0.8069843940002102,
-          "max_thinking_sessions": 1
-        },
-        "observed_preemptions_counter_max": 9.0
-      },
-      "observed": {
-        "max_server_running": 64.0,
-        "max_server_waiting": 12.0,
-        "max_active_kv_fraction": 0.9998661670235546,
-        "sampled_mean_server_running": 31.545871559633028,
-        "apps": {
-          "chat": {
-            "max_thinking_sessions": 47,
-            "max_thinking_footprint_blocks_upper_bound": 2801
-          },
-          "agent": {
-            "max_thinking_sessions": 11,
-            "max_thinking_footprint_blocks_upper_bound": 2162
-          }
-        },
-        "metric_samples": 436
-      },
-      "evictions": {
-        "quotaserve_retired": 13471,
-        "quotaserve": 12094,
-        "quotaserve_pressure": 5682,
-        "lru": 0,
-        "quotaserve_reuse": 24679
-      }
-    },
-    {
-      "folder": "gpu_quotaserve",
-      "repeat": 1,
-      "policy": "quotaserve",
-      "session_overlap": {
-        "chat": {
-          "live_sessions": {
-            "peak": 60,
             "time_mean": 34.630478840317366
           },
           "inflight_sessions": {
@@ -880,42 +766,6 @@
     {
       "folder": "gpu_quotaserve",
       "repeat": 0,
-      "policy": "quotaserve",
-      "summary": {
-        "all": {
-          "requests": 1800,
-          "cache_hit_rate": 0.6625630958243394,
-          "ttft_ms_mean": 419.10091446331637,
-          "ttft_ms_p50": 216.34782350020032,
-          "ttft_ms_p95": 1718.085020000217
-        },
-        "chat": {
-          "requests": 600,
-          "cache_hit_rate": 0.26781381807323357,
-          "ttft_ms_mean": 564.8295675932983,
-          "ttft_ms_p50": 281.4310895005292,
-          "ttft_ms_p95": 2245.153758000015
-        },
-        "agent": {
-          "requests": 1200,
-          "cache_hit_rate": 0.747947410515374,
-          "ttft_ms_mean": 346.23658789832535,
-          "ttft_ms_p50": 202.51430900043488,
-          "ttft_ms_p95": 1089.173053000195
-        }
-      },
-      "elapsed_s": 440.4557066890002,
-      "evictions": {
-        "quotaserve_retired": 13471,
-        "quotaserve": 12094,
-        "quotaserve_pressure": 5682,
-        "lru": 0,
-        "quotaserve_reuse": 24679
-      }
-    },
-    {
-      "folder": "gpu_quotaserve",
-      "repeat": 1,
       "policy": "quotaserve",
       "summary": {
         "all": {

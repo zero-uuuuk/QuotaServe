@@ -1,4 +1,4 @@
-"""Plot validated GPU results; write experiment figures outside the paper directory."""
+"""Plot validated GPU results and save figures in docs/figures."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 
 from analyze import DEFAULT_RUNS, ROOT, analyze_many
 
-OUT = ROOT / "results/figures"
+OUT = ROOT.parent / "docs/figures"
 APPS = ("chat", "agent", "all")
 
 
@@ -113,7 +113,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     OUT = args.output_dir
     assert Path(args.name).name == args.name
-    assert not OUT.resolve().is_relative_to((ROOT.parent / "docs").resolve()), (
-        "Keep experiment figures outside the paper directory."
-    )
     plot_policies(args.runs, args.name)

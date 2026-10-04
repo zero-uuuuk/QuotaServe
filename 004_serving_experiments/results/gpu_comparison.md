@@ -68,4 +68,4 @@ QuotaServe의 전체 평균 TTFT는 LRU 대비 1.94% 감소했고, 캐시 적중
 - [GPU·모델 환경](gpu_setup/runtime.json)
 - [실행 방법](../README.md)
 
-![GPU 정책 비교](figures/gpu_policy_comparison.png)
+![GPU 정책 비교](../../docs/figures/gpu_policy_comparison.png)

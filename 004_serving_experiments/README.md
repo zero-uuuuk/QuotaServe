@@ -31,9 +31,10 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
     ├── gpu_baselines/                # LRU·LFU·FIFO 각 1회
     ├── gpu_quotaserve/               # 최종 QuotaServe 구현 2회
     ├── gpu_comparison.json           # 전체·앱별 지표와 반복별 결과
-    ├── gpu_comparison.md             # 측정 조건과 최종 결과 요약
-    └── figures/                      # GPU 비교 그림 (논문 그림과 별도)
+    └── gpu_comparison.md             # 측정 조건과 최종 결과 요약
 ```
+
+GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장한다.
 
 각 결과 폴더에는 `manifest.json`, 고정 입력 `trace.json`, 선택 명세 `trace_selection.json`, 해시 목록 `SHA256SUMS.json`이 있다. `rN_<policy>/`에는 요청별 `requests.jsonl`, 서버 지표, 로그와 `summary.json`을 저장한다. `sources/`는 해당 GPU 측정 당시 소스의 검증용 사본이며 실행 코드가 아니다. 실행은 `scripts/`와 형제 `vllm/` 저장소를 사용한다.
 
@@ -74,7 +75,7 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 ../vllm/.venv/bin/python 004_serving_experiments/runner.py analyze \
   --output 004_serving_experiments/results/gpu_comparison.json
 
-# 결과 그림은 results/figures/에 저장한다.
+# 결과 그림은 docs/figures/에 저장한다.
 .venv/bin/python 004_serving_experiments/runner.py plot
 
 # 실행 경로와 측정 코드 검사

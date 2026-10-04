@@ -1,0 +1,86 @@
+{
+  "repeat": 1,
+  "policy": "lru",
+  "elapsed_s": 234.58596666700032,
+  "summary": {
+    "all": {
+      "requests": 300,
+      "cache_hit_rate": 0.4398070104051619,
+      "ttft_ms_mean": 14162.599204426466,
+      "ttft_ms_p50": 14144.585895999626,
+      "ttft_ms_p95": 31419.45945900079
+    },
+    "chat": {
+      "requests": 100,
+      "cache_hit_rate": 0.3720686835650041,
+      "ttft_ms_mean": 13634.525718679652,
+      "ttft_ms_p50": 13777.350228498108,
+      "ttft_ms_p95": 31803.404582999065
+    },
+    "agent": {
+      "requests": 200,
+      "cache_hit_rate": 0.459154219095928,
+      "ttft_ms_mean": 14426.635947299874,
+      "ttft_ms_p50": 14805.020833002345,
+      "ttft_ms_p95": 31247.950041004515
+    }
+  },
+  "observed": {
+    "max_server_running": 16.0,
+    "max_server_waiting": 37.0,
+    "max_active_kv_fraction": 0.4994212962962963,
+    "sampled_mean_server_running": 12.412017167381974,
+    "apps": {
+      "chat": {
+        "max_thinking_sessions": 15,
+        "max_thinking_footprint_blocks_upper_bound": 320
+      },
+      "agent": {
+        "max_thinking_sessions": 4,
+        "max_thinking_footprint_blocks_upper_bound": 155
+      }
+    },
+    "metric_samples": 233
+  },
+  "evictions": {
+    "lru": 4289
+  },
+  "command": [
+    "/Users/yeonguk/QuotaServe/vllm/.venv/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "/Users/yeonguk/QuotaServe/.models/SmolLM2-135M-Instruct",
+    "--served-model-name",
+    "quotaserve-cpu",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8146",
+    "--dtype",
+    "float32",
+    "--kv-cache-memory-bytes",
+    "2147483648",
+    "--max-model-len",
+    "8192",
+    "--num-gpu-blocks-override",
+    "1729",
+    "--block-size",
+    "16",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "1024",
+    "--enforce-eager",
+    "--distributed-executor-backend",
+    "mp",
+    "--enable-prefix-caching",
+    "--enable-prompt-tokens-details",
+    "--no-enable-log-requests"
+  ],
+  "max_logged_session_counts": {
+    "chat": 0,
+    "agent": 0
+  },
+  "final_quota_log_lines": []
+}

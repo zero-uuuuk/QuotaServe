@@ -6,6 +6,7 @@ import asyncio
 import json
 from pathlib import Path
 import re
+import shutil
 import time
 
 import replay
@@ -56,7 +57,10 @@ def main():
     }
     limit = plan["max_num_seqs"]
     assert limit > 0
-    replay.save(root / "trace.json", rows)
+    if args.turns is None:
+        shutil.copyfile(trace, root / "trace.json")
+    else:
+        replay.save(root / "trace.json", rows)
     manifest = dict(
         status="running",
         started_at=time.time(),
@@ -85,7 +89,11 @@ def main():
             app: sum(r["app"] == app for r in rows) for app in ("chat", "agent")
         },
         turns_per_session=turns_per_session,
-        arrivals="Fixed session start offsets in trace.json, all within first 20 seconds",
+        arrivals="Fixed session start offsets in trace.json; sequential turns after response completion",
+        session_start_range_s=[
+            min(r["session_start_s"] for r in rows),
+            max(r["session_start_s"] for r in rows),
+        ],
         think_seconds={"chat": 20, "agent": 1},
         output="Original reference token lengths; generated text not fed to next turn",
     )
@@ -94,6 +102,14 @@ def main():
         for name in ("run.py", "replay.py", "client.py", "server.py", "metrics.py")
     ]
     sources.append(replay.ROOT / "runner.py")
+    sources += [
+        replay.ROOT / "scripts/prepare_sessions.py",
+        replay.ROOT.parent / "002_workload_characteristics/scripts/dataset.py",
+    ]
+    selection = trace.with_suffix(".selection.json")
+    if selection.exists():
+        (root / "trace_selection.json").write_bytes(selection.read_bytes())
+        manifest["trace_selection_sha256"] = digest(root / "trace_selection.json")
     sources += [
         VLLM / path
         for path in (

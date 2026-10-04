@@ -23,7 +23,7 @@ QPS는 고정하지 않는다. 응답 시간 차이에 따라 후속 요청 시�
 ```text
 004_serving_experiments/
 ├── README.md                    # CPU 검증 조건, 재현 방법과 GPU 이전 안내
-├── runner.py                    # run / prepare / analyze / plot / test 진입점
+├── runner.py                    # run / prepare / prepare-sessions / analyze / plot / test
 ├── scripts/
 │   ├── run.py                   # 정책 교대 실행과 설정·소스·결과 기록
 │   ├── replay.py                # 여러 세션의 병렬 전송과 세션별 대기 시간
@@ -31,16 +31,20 @@ QPS는 고정하지 않는다. 응답 시간 차이에 따라 후속 요청 시�
 │   ├── server.py                # 서버 실행, 예열, 캐시 초기화와 종료
 │   ├── metrics.py               # 캐시 회수 카운터 수집
 │   ├── prepare_trace.py         # 고정한 검증 대화를 모델별로 재토큰화
+│   ├── prepare_sessions.py      # 원본에서 고유 세션 선택·토큰화·도착 시각 생성
 │   ├── analyze.py               # 원자료·소스 해시 검증과 성능 재집계
 │   ├── overlap.py               # 실행 및 대기 세션의 중첩 분석
 │   ├── plot.py                  # 보존한 CPU 검증 결과의 논문 그림 생성
 │   ├── test_comparison.py       # 정책 조합별 집계와 기준 정책 비교 검사
 │   ├── test_client.py           # 스트리밍 측정과 요청 메타데이터 검사
+│   ├── test_prepare_sessions.py # 세션 도착과 원본 Agent 이력 보존 검사
 │   └── test_server.py           # CPU 실행·예열·초기화 설정 검사
 ├── configs/
 │   ├── cpu_validation.json      # CPU 모델, 서버 옵션과 환경 변수
 │   ├── cpu_policy_pressure.json # 추가 비교용 576블록 KV 풀 설정
+│   ├── gpu_validation.json      # A10G에서 프로파일링한 Llama 3.2 3B 설정
 │   └── selection.json           # 고정한 검증 세션과 선택 근거
+├── workloads/                  # GPU용 trace와 원본 선택 기록(prepare-sessions 생성)
 └── results/
     ├── cpu_validation/          # 기존 LRU·QuotaServe 다중 세션 CPU 검증
     ├── cpu_policy_check/        # 기존 KV 용량에서 네 정책의 동작 확인
@@ -111,7 +115,49 @@ results/cpu_validation/
 
 GPU 환경에서 확인한 모델·Python 경로, 자료형(dtype), KV 용량과 실행 한도로 별도 설정 JSON을 작성한다. CPU 전용 환경 변수와 CPU의 블록 수 강제 지정은 그대로 복사하지 않는다. 모델 가중치 해시는 실제 파일에 맞추며, 분할 가중치 모델은 현재 단일 파일 검사인 `model_sha256`을 생략하고 모델 버전과 가중치 검증 정보를 별도로 기록한다. 서버 옵션에는 접두부 캐싱, 프롬프트 토큰 상세 정보, 캐시 초기화에 필요한 설정을 유지한다.
 
-준비한 GPU 설정과 trace를 `runner.py run --config ... --trace ... --output ...`으로 넘긴다. GPU 실행 및 성능 검증은 아직 수행하지 않았다.
+준비한 GPU 설정과 trace를 `runner.py run --config ... --trace ... --output ...`으로 넘긴다.
+
+### 원본 세션 규모 확대
+
+```sh
+.venv/bin/python 004_serving_experiments/runner.py prepare-sessions \
+  --model ../.models/Llama-3.2-3B-Instruct \
+  --chat-sessions 200 --agent-sessions 400 --turns 10 \
+  --session-rate 1.0 --seed 20261004 \
+  --output 004_serving_experiments/workloads/gpu_600sessions_10turns.json
+
+../vllm/.venv/bin/python 004_serving_experiments/runner.py run \
+  --config 004_serving_experiments/configs/gpu_validation.json \
+  --trace 004_serving_experiments/workloads/gpu_600sessions_10turns.json \
+  --policies lru lfu fifo quotaserve --repeats 1 \
+  --output 004_serving_experiments/results/gpu_600sessions
+```
+
+원본 데이터셋의 버전을 고정하고 중복 없는 Chat 200세션·Agent 400세션을 선택한다. 각 세션의 첫 10턴을 사용하며, 입력과 원본 출력 길이를 합하여 16,384토큰을 넘는 세션은 제외한다. 문맥과 출력 길이는 자르지 않는다. Agent는 실제 도구 호출과 관측 이력을 누적하며, 긴 작업은 완료 전의 첫 10턴도 사용할 수 있다. 선택한 원본 행, 중복 검사 해시, 제외 사유와 길이 통계는 trace 옆의 `.selection.json`에 기록한다.
+
+`--session-rate`는 초당 **새 세션** 도착률이다. 도착 간격은 지수분포로 생성하여 trace에 고정한다. 후속 요청은 이전 응답 완료 후 Chat 20초·Agent 1초를 기다리므로 전체 요청 QPS는 고정하지 않는다. 원본 파일은 정책별로 동일하며 생성된 답변은 다음 입력에 넣지 않는다.
+
+`gpu_validation.json`은 A10G에서 Llama-3.2-3B-Instruct(BF16)를 로딩한 뒤 GPU 메모리 90% 예산으로 프로파일링한 KV 용량 13,713,014,784바이트를 고정한다. 이는 16토큰 블록 7,473개(null 블록 포함)이며, 사용 가능한 블록은 7,472개이다. CUDA graph와 chunked prefill을 사용하고 동시 실행 한도는 64개이다. 다른 GPU·모델·서버 설정에서는 KV 용량을 다시 프로파일링해야 한다. 부하 조건은 예비 측정의 대기열·선점·세션 중첩을 확인한 뒤 결정한다.
+
+### 약 1시간 예산의 GPU 비교
+
+준비한 600세션 중 동일한 선택 순서의 Chat 60세션·Agent 120세션을 사용한다. 세션당 10턴, 원본 출력 길이, 도착률과 KV 용량을 유지하고 정책당 1,800요청을 1회 측정한다. 준비·예비 측정을 포함한 시간 예산에 맞춘 구성으로, 실행을 강제 종료하는 하드 타임아웃은 설정하지 않는다. 확대용 6,000요청 trace도 보존한다.
+
+다음 명령은 해당 부분 표본을 원본 데이터에서 직접 재생성한다. 파일이 이미 있으면 준비 단계를 생략한다.
+
+```sh
+.venv/bin/python 004_serving_experiments/runner.py prepare-sessions \
+  --model ../.models/Llama-3.2-3B-Instruct \
+  --chat-sessions 60 --agent-sessions 120 --turns 10 \
+  --session-rate 1.0 --seed 20261004 \
+  --output 004_serving_experiments/workloads/gpu_180sessions_10turns.json
+
+../vllm/.venv/bin/python 004_serving_experiments/runner.py run \
+  --config 004_serving_experiments/configs/gpu_validation.json \
+  --trace 004_serving_experiments/workloads/gpu_180sessions_10turns.json \
+  --policies lru lfu fifo quotaserve --repeats 1 \
+  --output 004_serving_experiments/results/gpu_validation
+```
 
 ## LFU·FIFO 추가 비교
 

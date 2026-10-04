@@ -5,8 +5,6 @@ import random
 from pathlib import Path
 from typing import Any
 
-from datasets import load_dataset as hf_load_dataset
-from huggingface_hub import hf_hub_download
 from tqdm import tqdm
 
 
@@ -29,6 +27,9 @@ AGENT_INSTRUCTION = "You are an autonomous terminal agent. Continue the task usi
 
 def load_dataset(config: dict[str, Any]) -> list[dict[str, Any]]:
     """두 원본 데이터셋을 workload type이 붙은 하나의 list로 로드한다."""
+    from datasets import load_dataset as hf_load_dataset
+    from huggingface_hub import hf_hub_download
+
     records: list[dict[str, Any]] = []
 
     for spec in config.get("workloads", []):
@@ -77,7 +78,9 @@ def _normalize_chat(
     min_turns, max_turns = spec["min_turns"], spec["max_turns"]
     chat_records: list[dict[str, Any]] = []
 
-    for index, row in enumerate(tqdm(rows, desc="normalize:chat")):
+    for index, row in enumerate(
+        tqdm(rows, desc="normalize:chat", disable=not spec.get("progress", True))
+    ):
         # 대화 메시지 조회
         messages = row.get("conversations") or []
 
@@ -134,7 +137,9 @@ def _normalize_agent(
     max_prompt_chars = spec["max_prompt_chars"]
     agent_records: list[dict[str, Any]] = []
 
-    for row_index, row in enumerate(tqdm(rows, desc="normalize:agent")):
+    for row_index, row in enumerate(
+        tqdm(rows, desc="normalize:agent", disable=not spec.get("progress", True))
+    ):
         # trajectory step 조회
         steps = json.loads(row["steps"])
         if not steps:
@@ -197,15 +202,21 @@ def _normalize_agent(
             ),
             None,
         )
-        if final_index is None:
+        turns_per_session = spec.get("turns_per_session")
+        if final_index is None and turns_per_session is None:
             continue
+        request_indices = indices + ([final_index] if final_index is not None else [])
+        if turns_per_session is not None:
+            if len(request_indices) < turns_per_session:
+                continue
+            request_indices = request_indices[:turns_per_session]
 
         # session ID·request 목록 초기화
         session_id = f"session_{row_index}"
         session_records: list[dict[str, Any]] = []
 
         # tool request·final response prompt 구성
-        for step_id, source_index in enumerate(indices + [final_index], start=1):
+        for step_id, source_index in enumerate(request_indices, start=1):
             messages = [
                 {"role": "system", "content": AGENT_INSTRUCTION},
                 {"role": "user", "content": f"task: {row.get('task_name', '')}"},

@@ -58,7 +58,7 @@ def serve(policy, plan, port, log_path):
             start_new_session=True,
         )
         try:
-            deadline = time.monotonic() + 240
+            deadline = time.monotonic() + plan.get("startup_timeout_s", 240)
             while True:
                 if process.poll() is not None:
                     raise RuntimeError(f"Server failed: {log_path}")

@@ -30,6 +30,11 @@ def analyze(folder):
     baseline = "lru" if "lru" in policies else policies[0]
     trace = json.loads((folder / "trace.json").read_text())
     assert digest(folder / "trace.json") == manifest["input_sha256"]
+    if manifest.get("trace_selection_sha256"):
+        assert (
+            digest(folder / "trace_selection.json")
+            == manifest["trace_selection_sha256"]
+        )
     inputs = {(r["app"], r["session"], r["turn"]): r for r in trace}
     assert len(inputs) == len(trace)
     records = {p: [] for p in policies}

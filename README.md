@@ -76,7 +76,7 @@ QuotaServe/
 └── JJ-distributed-LLM-inference/ # 분석·실험·논문 저장소
 ```
 
-정책 구현은 [vLLM 저장소](https://github.com/zero-uuuuk/vllm)에서 관리한다. 두 저장소를 같은 상위 디렉토리에 둔다. 서버 실행과 모델별 재토큰화에는 `vllm/.venv/bin/python`을, 데이터 분석과 그림 생성에는 이 저장소의 `.venv/bin/python`을 사용한다. 분석 의존성은 [requirements.txt](requirements.txt)에 정리되어 있다. `.venv`와 모델은 Git에 포함하지 않는다.
+정책 구현은 [vLLM 저장소](https://github.com/zero-uuuuk/vllm)에서 관리한다. 두 저장소를 같은 상위 디렉토리에 둔다. 서버 실행과 입력 준비에는 `vllm/.venv/bin/python`을, 데이터 분석과 그림 생성에는 이 저장소의 `.venv/bin/python`을 사용한다. 분석 의존성은 [requirements.txt](requirements.txt)에 정리되어 있다. `.venv`와 모델은 Git에 포함하지 않는다.
 
 ## 저자
 

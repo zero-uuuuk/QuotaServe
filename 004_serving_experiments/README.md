@@ -12,7 +12,6 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 │   └── gpu_quotaserve.json           # 모델, KV 용량, 동시 실행 한도
 ├── scripts/
 │   ├── prepare_sessions.py           # 원본 데이터 선택·토큰화·세션 도착 시각 생성
-│   ├── prepare_trace.py              # 기존 세션을 다른 모델로 재토큰화
 │   ├── run.py                        # 정책별 서버 실행과 측정 명세 저장
 │   ├── server.py                     # 서버 시작·예열·캐시 초기화·종료
 │   ├── replay.py                     # 세션 간 병렬 전송과 세션 내 순차 전송
@@ -96,7 +95,7 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
 
 다른 결과를 분석하려면 `analyze --runs <폴더> [<폴더> ...]`를 사용한다. 여러 폴더를 합칠 때 입력과 자원 조건이 같은지 검사하고 정책별 실제 반복 횟수를 표시한다. p95는 요청 원자료를 합쳐 다시 계산한다. `plot`도 같은 `--runs`를 받으며 `--output-dir`로 저장 위치를 바꿀 수 있다.
 
-## 입력 준비와 모델 변경
+## 입력 준비
 
 새 표본은 Chat 60세션과 Agent 120세션을 기준으로 준비한다.
 
@@ -106,10 +105,6 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
   --chat-sessions 60 --agent-sessions 120 --turns 10 --session-rate 1 \
   --output 004_serving_experiments/workloads/gpu_new.json
 
-# 기존 세션·도착 시각을 유지하고 다른 모델로 재토큰화
-../vllm/.venv/bin/python 004_serving_experiments/runner.py prepare \
-  --model ../.models/NEW_MODEL --max-model-len 16384 \
-  --output 004_serving_experiments/workloads/retokenized.json
 ```
 
-원본 데이터 버전과 선택 내역은 입력 옆의 `.selection.json`에 기록한다. 모델 변경 시 GPU 설정의 모델·문맥 길이·KV 메모리도 함께 확인한다. 보존한 입력과 측정값은 덮어쓰지 않는다.
+원본 데이터 버전과 선택 내역은 입력 옆의 `.selection.json`에 기록한다. 보존한 입력과 측정값은 덮어쓰지 않는다.

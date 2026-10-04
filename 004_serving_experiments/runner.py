@@ -7,7 +7,6 @@ import sys
 
 COMMANDS = {
     "run": "run.py",
-    "prepare": "prepare_trace.py",
     "prepare-sessions": "prepare_sessions.py",
     "analyze": "analyze.py",
     "plot": "plot.py",

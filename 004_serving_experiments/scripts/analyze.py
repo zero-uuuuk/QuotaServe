@@ -106,22 +106,6 @@ def analyze(folder):
             )
     mismatches = sum(mismatch_counts.values())
     totals = compare(records, baseline)
-    # Verify the recorded snapshots, not today's potentially edited implementation.
-    snapshots = list((folder / "sources").rglob("*.py"))
-    source_hashes = dict(manifest["source_sha256"])
-    for run in manifest["runs"]:
-        # Each repeat can have its own recorded launcher revision.
-        for original, expected in run.get("source_sha256", {}).items():
-            assert any(
-                p.name == Path(original).name and digest(p) == expected
-                for p in (
-                    folder / "sources" / f"r{run['repeat']}_{run['policy']}"
-                ).rglob("*.py")
-            ), original
-    for original, expected in source_hashes.items():
-        assert any(
-            p.name == Path(original).name and digest(p) == expected for p in snapshots
-        ), original
     reference = folder / "comparison.json"
     if reference.exists():
         previous = json.loads(reference.read_text())
@@ -143,7 +127,6 @@ def analyze(folder):
         paired_requests=len(pairs),
         output_token_mismatches_by_policy=mismatch_counts,
         output_token_mismatches=mismatches,
-        saved_sources_verified=True,
         totals=totals,
         overlap=overlaps,
     )
@@ -200,7 +183,6 @@ def analyze_many(folders):
         },
         requests_per_run=count,
         input_sha256=reference["input_sha256"],
-        saved_sources_verified=True,
         output_token_mismatches_by_policy=mismatches,
         totals=compare(records, baseline),
         overlap=overlaps,

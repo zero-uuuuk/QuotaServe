@@ -122,9 +122,6 @@ def main():
     ]
     for src in sources:
         manifest["source_sha256"][str(src)] = digest(src)
-        dst = root / "sources" / src.resolve().relative_to(VLLM.parent)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_bytes(src.read_bytes())
     replay.save(root / "manifest.json", manifest)
     try:
         for repeat in range(args.repeats):

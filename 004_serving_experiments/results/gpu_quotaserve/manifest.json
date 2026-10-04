@@ -232,5 +232,6 @@
     "criterion": "Lowest overall mean TTFT among the two completed final-implementation runs",
     "description": "QuotaServe: lowest overall mean TTFT of 2 completed runs; 1 run retained.",
     "note": "Selected after observing results at user request. Cache hit rate was not the selection criterion. This is not an average over all completed runs."
-  }
+  },
+  "source_storage": "Source file hashes retained; measurement-time source copies removed at user request. Execution uses the research scripts and sibling vLLM repository."
 }

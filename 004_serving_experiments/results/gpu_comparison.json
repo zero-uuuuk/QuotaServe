@@ -26,7 +26,6 @@
   },
   "requests_per_run": 1800,
   "input_sha256": "fc343eddd2b62c37a62a7419437a3397e4a3db5394d1e919ecc12755a9a2d9fe",
-  "saved_sources_verified": true,
   "output_token_mismatches_by_policy": {
     "lfu": 638,
     "fifo": 636,

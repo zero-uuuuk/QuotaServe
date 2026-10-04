@@ -19,9 +19,14 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 │   ├── client.py                     # 스트리밍 TTFT, 토큰 수와 정책 비교
 │   ├── metrics.py                    # 서버 지표와 회수량 수집
 │   ├── overlap.py                    # 실행·대기·think time 중인 세션 수 집계
-│   ├── analyze.py                    # 입력·소스·측정값 검증과 결과 재집계
-│   ├── plot.py                       # GPU 결과 그림 생성
-│   └── test_*.py                     # 전송·집계·입력 준비·실행 설정 검사
+│   ├── analyze.py                    # 입력·측정값 검증과 결과 재집계
+│   └── plot.py                       # GPU 결과 그림 생성
+├── tests/
+│   ├── test_analysis.py              # 결과 통합과 자원 조건 검사
+│   ├── test_client.py                # 스트리밍 응답과 TTFT 측정 검사
+│   ├── test_comparison.py            # 정책별 비교 지표 검사
+│   ├── test_prepare_sessions.py      # 세션 도착 시각과 원본 문맥 검사
+│   └── test_server.py                # 서버 설정·예열·초기화 검사
 ├── workloads/
 │   ├── gpu_180sessions_10turns.json   # 측정한 180세션·1,800요청
 │   ├── *.selection.json              # 원본 데이터 버전, 선택·도착 조건
@@ -36,7 +41,7 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 
 GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장한다.
 
-각 결과 폴더에는 `manifest.json`, 고정 입력 `trace.json`, 선택 명세 `trace_selection.json`, 해시 목록 `SHA256SUMS.json`이 있다. `rN_<policy>/`에는 요청별 `requests.jsonl`, 서버 지표, 로그와 `summary.json`을 저장한다. `sources/`는 해당 GPU 측정 당시 소스의 검증용 사본이며 실행 코드가 아니다. 실행은 `scripts/`와 형제 `vllm/` 저장소를 사용한다.
+각 결과 폴더에는 `manifest.json`, 고정 입력 `trace.json`, 선택 명세 `trace_selection.json`, 해시 목록 `SHA256SUMS.json`이 있다. `rN_<policy>/`에는 요청별 `requests.jsonl`, 서버 지표, 로그와 `summary.json`을 저장한다. 실행은 `scripts/`와 형제 `vllm/` 저장소를 사용한다. 측정 당시 소스의 파일 해시는 명세에 기록하며, 코드 사본은 저장하지 않는다.
 
 ## 측정 조건
 

@@ -1,0 +1,203 @@
+{
+  "status": "complete",
+  "started_at": 1791105203.9785974,
+  "sessions": 60,
+  "max_num_seqs": 64,
+  "repeats": 1,
+  "policies": [
+    "lru"
+  ],
+  "session_idle_prior_s": 60,
+  "session_idle_rule": "max(5 s, 3 * EWMA of observed return gap); alpha 0.2; prior 60 s; queued/running sessions never expire",
+  "demand_rule": "Sum of latest per-session observed physical footprints; per-app mean for unobserved sessions; scale only if total exceeds capacity",
+  "eviction_order": "Uncached free blocks; free cached blocks referenced only by expired sessions in LRU order; above-quota LRU; pressure fallback",
+  "session_metadata": "Same explicit session IDs for both policies; no end-of-session or future-turn information",
+  "input_sha256": "1969f5b56b727a5e374bceb50447f59368f05a99efd2870ad0d348f773e2cb99",
+  "trace_source": "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/workloads/gpu_pilot_60sessions_10turns.json",
+  "plan": {
+    "model": "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+    "model_revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+    "python": "vllm/.venv/bin/python",
+    "max_num_seqs": 64,
+    "startup_timeout_s": 1200,
+    "server_args": [
+      "--dtype",
+      "bfloat16",
+      "--kv-cache-memory-bytes",
+      "13713014784",
+      "--max-model-len",
+      "16384",
+      "--block-size",
+      "16",
+      "--max-num-batched-tokens",
+      "4096",
+      "--enable-prefix-caching",
+      "--enable-prompt-tokens-details",
+      "--no-enable-log-requests"
+    ],
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1",
+      "HF_HUB_OFFLINE": "1",
+      "QUOTASERVE_SESSION_IDLE_TTL_S": "60"
+    }
+  },
+  "runs": [
+    {
+      "repeat": 0,
+      "policy": "lru",
+      "elapsed_s": 276.57635964099995,
+      "summary": {
+        "all": {
+          "requests": 600,
+          "cache_hit_rate": 0.8267498714142911,
+          "ttft_ms_mean": 101.33605578999702,
+          "ttft_ms_p50": 86.91978399997424,
+          "ttft_ms_p95": 218.01340899992283
+        },
+        "chat": {
+          "requests": 200,
+          "cache_hit_rate": 0.8059147734910607,
+          "ttft_ms_mean": 75.84724296000104,
+          "ttft_ms_p50": 68.93321699999433,
+          "ttft_ms_p95": 138.82086200010235
+        },
+        "agent": {
+          "requests": 400,
+          "cache_hit_rate": 0.8315743765573421,
+          "ttft_ms_mean": 114.080462204995,
+          "ttft_ms_p50": 99.74944649991357,
+          "ttft_ms_p95": 237.3509889998786
+        }
+      },
+      "observed": {
+        "max_server_running": 31.0,
+        "max_server_waiting": 0.0,
+        "max_active_kv_fraction": 0.37473233404710926,
+        "sampled_mean_server_running": 6.682481751824818,
+        "apps": {
+          "chat": {
+            "max_thinking_sessions": 20,
+            "max_thinking_footprint_blocks_upper_bound": 1489
+          },
+          "agent": {
+            "max_thinking_sessions": 10,
+            "max_thinking_footprint_blocks_upper_bound": 1150
+          }
+        },
+        "metric_samples": 274
+      },
+      "evictions": {
+        "lru": 5299
+      },
+      "command": [
+        "/home/ubuntu/vllm/.venv/bin/python",
+        "-m",
+        "vllm.entrypoints.openai.api_server",
+        "--model",
+        "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+        "--served-model-name",
+        "quotaserve",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8146",
+        "--max-num-seqs",
+        "64",
+        "--dtype",
+        "bfloat16",
+        "--kv-cache-memory-bytes",
+        "13713014784",
+        "--max-model-len",
+        "16384",
+        "--block-size",
+        "16",
+        "--max-num-batched-tokens",
+        "4096",
+        "--enable-prefix-caching",
+        "--enable-prompt-tokens-details",
+        "--no-enable-log-requests"
+      ],
+      "max_logged_session_counts": {
+        "chat": 0,
+        "agent": 0
+      },
+      "final_quota_log_lines": []
+    }
+  ],
+  "comparisons": [
+    {
+      "repeat": 0,
+      "baseline": "lru",
+      "paired_requests": 600,
+      "output_token_mismatches": {},
+      "apps": {
+        "all": {
+          "lru": {
+            "requests": 600,
+            "cache_hit_rate": 0.8267498714142911,
+            "ttft_ms_mean": 101.33605578999702,
+            "ttft_ms_p50": 86.91978399997424,
+            "ttft_ms_p95": 218.01340899992283
+          },
+          "versus_baseline": {}
+        },
+        "chat": {
+          "lru": {
+            "requests": 200,
+            "cache_hit_rate": 0.8059147734910607,
+            "ttft_ms_mean": 75.84724296000104,
+            "ttft_ms_p50": 68.93321699999433,
+            "ttft_ms_p95": 138.82086200010235
+          },
+          "versus_baseline": {}
+        },
+        "agent": {
+          "lru": {
+            "requests": 400,
+            "cache_hit_rate": 0.8315743765573421,
+            "ttft_ms_mean": 114.080462204995,
+            "ttft_ms_p50": 99.74944649991357,
+            "ttft_ms_p95": 237.3509889998786
+          },
+          "versus_baseline": {}
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/run.py": "1ba979ef27cfaf86b4eb8c8cfee2607f617e7fd2c19f4ccdc42eb4587d1af00a",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/replay.py": "cbea1bdf18e70759f0097e4bad6fb014428f0d34b52ff7da503ca98f6f3d81d0",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/client.py": "026061027952e8326079338e7bfd98e0aeb79031fe0e9dedfe43794cf98249a4",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/server.py": "fcc28597067cb7c4e5ca20a7c5d678845084ab093b83d0643e1109eff28b5343",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/metrics.py": "a083057c637276b39e743fbbf9ad1926329d25fe42d1577ccbdb453ca2648384",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/runner.py": "34ee78bf7b6e57696be4a0222e6ad04efe46b5a08e7b817fadc3f4b4d80c4908",
+    "/home/ubuntu/JJ-distributed-LLM-inference/004_serving_experiments/scripts/prepare_sessions.py": "98953a6143a0f09a7b4edfbab0a5b7f7e25d5a6d42fe1a3042bd1381033c3d47",
+    "/home/ubuntu/JJ-distributed-LLM-inference/002_workload_characteristics/scripts/dataset.py": "e38c8b8dfe9fd6716d73d70261f44bb4b3862b8a8721db5c38da0b6a49f4521f",
+    "/home/ubuntu/vllm/vllm/v1/request.py": "6bee34df87f986090a611f2125e1cbca9f2b8486adbb35dcd93e2a86e41fa4e4",
+    "/home/ubuntu/vllm/vllm/v1/core/quota_serve.py": "ec729c49d4e8e58b6ad83a0c8ad595707bca34534b7551f297a8d3516ee4738f",
+    "/home/ubuntu/vllm/vllm/v1/core/eviction_policy.py": "0dd4cf696ee38ce43217888c123636c3381815b2e7b13398216df72aaa454ca3",
+    "/home/ubuntu/vllm/vllm/v1/core/block_pool.py": "c6345050fa5bb20e24e262496ff80fa7efda3bb8cd29422f634bf48ef52f77dd",
+    "/home/ubuntu/vllm/vllm/v1/core/sched/scheduler.py": "bc1861e0da5d97857b4652a6933be24e842cea3438ff8b08c6675645e2e8fe50"
+  },
+  "workload": {
+    "sessions_by_app": {
+      "chat": 20,
+      "agent": 40
+    },
+    "requests_by_app": {
+      "chat": 200,
+      "agent": 400
+    },
+    "turns_per_session": 10,
+    "arrivals": "Fixed session start offsets in trace.json; sequential turns after response completion",
+    "session_start_range_s": [
+      0.057211951998074745,
+      63.964644495885196
+    ],
+    "think_seconds": {
+      "chat": 20,
+      "agent": 1
+    },
+    "output": "Original reference token lengths; generated text not fed to next turn"
+  }
+}

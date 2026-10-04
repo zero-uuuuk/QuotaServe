@@ -1,0 +1,90 @@
+{
+  "repeat": 0,
+  "policy": "quotaserve",
+  "elapsed_s": 476.6928493139999,
+  "summary": {
+    "all": {
+      "requests": 1800,
+      "cache_hit_rate": 0.5095475022827962,
+      "ttft_ms_mean": 727.6207961950021,
+      "ttft_ms_p50": 254.28615999999238,
+      "ttft_ms_p95": 2913.6420380000345
+    },
+    "chat": {
+      "requests": 600,
+      "cache_hit_rate": 0.2617296853420925,
+      "ttft_ms_mean": 907.108254328322,
+      "ttft_ms_p50": 390.910458999997,
+      "ttft_ms_p95": 3034.2117549998875
+    },
+    "agent": {
+      "requests": 1200,
+      "cache_hit_rate": 0.5631505249108749,
+      "ttft_ms_mean": 637.877067128342,
+      "ttft_ms_p50": 217.30367200007095,
+      "ttft_ms_p95": 2748.327514000266
+    }
+  },
+  "observed": {
+    "max_server_running": 64.0,
+    "max_server_waiting": 17.0,
+    "max_active_kv_fraction": 1.0,
+    "sampled_mean_server_running": 34.1228813559322,
+    "apps": {
+      "chat": {
+        "max_thinking_sessions": 41,
+        "max_thinking_footprint_blocks_upper_bound": 2472
+      },
+      "agent": {
+        "max_thinking_sessions": 15,
+        "max_thinking_footprint_blocks_upper_bound": 1499
+      }
+    },
+    "metric_samples": 472
+  },
+  "evictions": {
+    "lru": 0,
+    "quotaserve": 51250,
+    "quotaserve_pressure": 17775,
+    "quotaserve_expired": 9952
+  },
+  "command": [
+    "/home/ubuntu/vllm/.venv/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+    "--served-model-name",
+    "quotaserve",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8146",
+    "--max-num-seqs",
+    "64",
+    "--dtype",
+    "bfloat16",
+    "--kv-cache-memory-bytes",
+    "13713014784",
+    "--max-model-len",
+    "16384",
+    "--block-size",
+    "16",
+    "--max-num-batched-tokens",
+    "4096",
+    "--enable-prefix-caching",
+    "--enable-prompt-tokens-details",
+    "--no-enable-log-requests"
+  ],
+  "max_logged_session_counts": {
+    "chat": 60,
+    "agent": 59
+  },
+  "final_quota_log_lines": [
+    "(EngineCore pid=24047) INFO 10-04 09:58:12 [quota_serve.py:219] QuotaServe session-demand quotas: demand={'chat': 111.55594685092385, 'agent': 765.506974073977} scores={'chat': 2599, 'agent': 1165} idle_window_s={'chat': 60.12025987012157, 'agent': 5.0} sessions={'chat': 24, 'agent': 2} blocks={'chat': 2599, 'agent': 1165}",
+    "(EngineCore pid=24047) INFO 10-04 09:58:17 [quota_serve.py:219] QuotaServe session-demand quotas: demand={'chat': 111.55594685092385, 'agent': 765.506974073977} scores={'chat': 2504, 'agent': 342} idle_window_s={'chat': 60.10524247349712, 'agent': 5.0} sessions={'chat': 23, 'agent': 1} blocks={'chat': 2504, 'agent': 342}",
+    "(EngineCore pid=24047) INFO 10-04 09:58:18 [quota_serve.py:219] QuotaServe session-demand quotas: demand={'chat': 110.24475748073908, 'agent': 765.506974073977} scores={'chat': 2505, 'agent': 342} idle_window_s={'chat': 60.10524247349712, 'agent': 5.0} sessions={'chat': 23, 'agent': 1} blocks={'chat': 2505, 'agent': 342}",
+    "(EngineCore pid=24047) INFO 10-04 09:58:31 [quota_serve.py:219] QuotaServe session-demand quotas: demand={'chat': 110.24475748073908, 'agent': 765.506974073977} scores={'chat': 1609, 'agent': 342} idle_window_s={'chat': 60.10524247349712, 'agent': 5.0} sessions={'chat': 15, 'agent': 1} blocks={'chat': 1609, 'agent': 342}",
+    "(EngineCore pid=24047) INFO 10-04 09:58:31 [quota_serve.py:219] QuotaServe session-demand quotas: demand={'chat': 110.24475748073908, 'agent': 727.0055792591816} scores={'chat': 1609, 'agent': 573} idle_window_s={'chat': 60.10524247349712, 'agent': 5.0} sessions={'chat': 15, 'agent': 1} blocks={'chat': 1609, 'agent': 573}"
+  ]
+}

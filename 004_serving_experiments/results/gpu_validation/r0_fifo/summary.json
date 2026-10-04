@@ -1,0 +1,82 @@
+{
+  "repeat": 0,
+  "policy": "fifo",
+  "elapsed_s": 505.0029394580001,
+  "summary": {
+    "all": {
+      "requests": 1800,
+      "cache_hit_rate": 0.4155290714775552,
+      "ttft_ms_mean": 1189.334143661669,
+      "ttft_ms_p50": 411.3491749997138,
+      "ttft_ms_p95": 4749.13704499977
+    },
+    "chat": {
+      "requests": 600,
+      "cache_hit_rate": 0.14482475458176253,
+      "ttft_ms_mean": 1422.8290381166653,
+      "ttft_ms_p50": 753.9809175002574,
+      "ttft_ms_p95": 4976.886447000197
+    },
+    "agent": {
+      "requests": 1200,
+      "cache_hit_rate": 0.47408244670785893,
+      "ttft_ms_mean": 1072.5866964341708,
+      "ttft_ms_p50": 320.8583160001126,
+      "ttft_ms_p95": 4668.752187000337
+    }
+  },
+  "observed": {
+    "max_server_running": 64.0,
+    "max_server_waiting": 27.0,
+    "max_active_kv_fraction": 1.0,
+    "sampled_mean_server_running": 34.668,
+    "apps": {
+      "chat": {
+        "max_thinking_sessions": 42,
+        "max_thinking_footprint_blocks_upper_bound": 2261
+      },
+      "agent": {
+        "max_thinking_sessions": 15,
+        "max_thinking_footprint_blocks_upper_bound": 1323
+      }
+    },
+    "metric_samples": 500
+  },
+  "evictions": {
+    "lru": 0,
+    "fifo": 94792
+  },
+  "command": [
+    "/home/ubuntu/vllm/.venv/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+    "--served-model-name",
+    "quotaserve",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8146",
+    "--max-num-seqs",
+    "64",
+    "--dtype",
+    "bfloat16",
+    "--kv-cache-memory-bytes",
+    "13713014784",
+    "--max-model-len",
+    "16384",
+    "--block-size",
+    "16",
+    "--max-num-batched-tokens",
+    "4096",
+    "--enable-prefix-caching",
+    "--enable-prompt-tokens-details",
+    "--no-enable-log-requests"
+  ],
+  "max_logged_session_counts": {
+    "chat": 0,
+    "agent": 0
+  },
+  "final_quota_log_lines": []
+}

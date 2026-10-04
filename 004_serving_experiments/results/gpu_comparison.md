@@ -64,7 +64,7 @@ QuotaServe의 전체 평균 TTFT는 LRU 대비 1.94% 감소했고, 캐시 적중
 
 - [전체·앱별 지표와 원자료 검증 결과](gpu_comparison.json)
 - [LRU·LFU·FIFO 기준 실행](gpu_baselines/manifest.json)
-- [최종 QuotaServe 두 실행](gpu_validation/manifest.json)
+- [최종 QuotaServe 두 실행](gpu_quotaserve/manifest.json)
 - [GPU·모델 환경](gpu_setup/runtime.json)
 - [실행 방법](../README.md)
 

@@ -528,7 +528,7 @@
       }
     },
     {
-      "folder": "gpu_validation",
+      "folder": "gpu_quotaserve",
       "repeat": 0,
       "policy": "quotaserve",
       "session_overlap": {
@@ -653,7 +653,7 @@
       }
     },
     {
-      "folder": "gpu_validation",
+      "folder": "gpu_quotaserve",
       "repeat": 1,
       "policy": "quotaserve",
       "session_overlap": {
@@ -878,7 +878,7 @@
       }
     },
     {
-      "folder": "gpu_validation",
+      "folder": "gpu_quotaserve",
       "repeat": 0,
       "policy": "quotaserve",
       "summary": {
@@ -914,7 +914,7 @@
       }
     },
     {
-      "folder": "gpu_validation",
+      "folder": "gpu_quotaserve",
       "repeat": 1,
       "policy": "quotaserve",
       "summary": {

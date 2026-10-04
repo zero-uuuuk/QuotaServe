@@ -10,7 +10,7 @@ from client import compare, summarize
 from overlap import details
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RUNS = [ROOT / "results/gpu_baselines", ROOT / "results/gpu_validation"]
+DEFAULT_RUNS = [ROOT / "results/gpu_baselines", ROOT / "results/gpu_quotaserve"]
 
 
 def digest(path):

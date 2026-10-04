@@ -29,7 +29,7 @@ ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하
 └── results/
     ├── gpu_setup/                    # GPU·패키지·모델 검증과 KV 용량 산정
     ├── gpu_baselines/                # LRU·LFU·FIFO 각 1회
-    ├── gpu_validation/               # 최종 QuotaServe 구현 2회
+    ├── gpu_quotaserve/               # 최종 QuotaServe 구현 2회
     ├── gpu_comparison.json           # 전체·앱별 지표와 반복별 결과
     ├── gpu_comparison.md             # 측정 조건과 최종 결과 요약
     └── figures/                      # GPU 비교 그림 (논문 그림과 별도)

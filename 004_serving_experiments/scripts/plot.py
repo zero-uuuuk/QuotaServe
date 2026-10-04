@@ -8,6 +8,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import StrMethodFormatter
 
 from analyze import DEFAULT_RUNS, ROOT, analyze_many
 
@@ -41,13 +42,14 @@ def plot_policies(folders, name):
         "quotaserve": "#57a865",
     }
     labels = {"lru": "LRU", "lfu": "LFU", "fifo": "FIFO", "quotaserve": "QuotaServe"}
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
+    fig, axes = plt.subplots(1, 4, figsize=(26, 5.2))
     width = 0.8 / len(policies)
     for ax, (key, scale, title, ylabel) in zip(
         axes,
         (
             ("ttft_ms_mean", 1, "(a) Mean TTFT", "TTFT (ms)"),
-            ("cache_hit_rate", 100, "(b) Prefix cache hit rate", "Cache hit rate (%)"),
+            ("ttft_ms_p95", 1, "(b) p95 TTFT", "TTFT (ms)"),
+            ("cache_hit_rate", 100, "(c) Prefix cache hit rate", "Cache hit rate (%)"),
         ),
     ):
         style_axis(ax)
@@ -67,7 +69,7 @@ def plot_policies(folders, name):
             )
             ax.bar_label(
                 bars,
-                fmt="%.0f" if key == "ttft_ms_mean" else "%.1f",
+                fmt="%.1f" if key == "cache_hit_rate" else "%.0f",
                 padding=4,
                 fontsize=10,
             )
@@ -76,9 +78,36 @@ def plot_policies(folders, name):
             bottom=0, top=100 if key == "cache_hit_rate" else ax.get_ylim()[1] * 1.15
         )
         ax.set_title(title, loc="left", fontsize=16, fontweight="bold")
+    ax = axes[3]
+    style_axis(ax)
+    for index, policy in enumerate(policies):
+        runs = [run for run in result["runs"] if run["policy"] == policy]
+        # Count every eviction route, including both QuotaServe LRU fallbacks.
+        # Average per run so different repeat counts do not inflate a policy's bar.
+        count = sum(sum(run["evictions"].values()) for run in runs) / len(runs)
+        bars = ax.bar(
+            index,
+            count,
+            width=0.65,
+            color=colors.get(policy, f"C{index % 10}"),
+            edgecolor="white",
+            hatch=("\\", "//", "..", "/")[index % 4],
+        )
+        ax.bar_label(bars, labels=[f"{count:,.0f}"], padding=5, fontsize=11)
+    ax.set(
+        xticks=range(len(policies)),
+        xticklabels=[labels.get(p, p) for p in policies],
+        ylabel="Block evictions / run",
+        ylim=(0, ax.get_ylim()[1] * 1.15),
+    )
+    ax.tick_params(axis="x", labelsize=14)
+    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    ax.set_title(
+        "(d) Cache block evictions", loc="left", fontsize=16, fontweight="bold"
+    )
     handles, legend = axes[0].get_legend_handles_labels()
     fig.legend(handles, legend, loc="upper center", ncol=len(policies), frameon=False)
-    fig.subplots_adjust(top=0.82, bottom=0.15, left=0.07, right=0.99, wspace=0.22)
+    fig.subplots_adjust(top=0.82, bottom=0.15, left=0.04, right=0.99, wspace=0.34)
     selections = result.get("selection_by_folder", {})
     if selections:
         fig.subplots_adjust(bottom=0.22)

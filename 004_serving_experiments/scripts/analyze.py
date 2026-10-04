@@ -10,6 +10,7 @@ from client import compare, summarize
 from overlap import details
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_RUNS = [ROOT / "results/gpu_baselines", ROOT / "results/gpu_validation"]
 
 
 def digest(path):
@@ -107,7 +108,17 @@ def analyze(folder):
     totals = compare(records, baseline)
     # Verify the recorded snapshots, not today's potentially edited implementation.
     snapshots = list((folder / "sources").rglob("*.py"))
-    for original, expected in manifest["source_sha256"].items():
+    source_hashes = dict(manifest["source_sha256"])
+    for run in manifest["runs"]:
+        # Each repeat can have its own recorded launcher revision.
+        for original, expected in run.get("source_sha256", {}).items():
+            assert any(
+                p.name == Path(original).name and digest(p) == expected
+                for p in (
+                    folder / "sources" / f"r{run['repeat']}_{run['policy']}"
+                ).rglob("*.py")
+            ), original
+    for original, expected in source_hashes.items():
         assert any(
             p.name == Path(original).name and digest(p) == expected for p in snapshots
         ), original
@@ -138,16 +149,85 @@ def analyze(folder):
     )
 
 
+def analyze_many(folders):
+    """Pool validated runs with identical inputs and resources, retaining run counts."""
+    assert folders and len({f.resolve() for f in folders}) == len(folders)
+    analyses = [analyze(f) for f in folders]
+    manifests = [json.loads((f / "manifest.json").read_text()) for f in folders]
+    reference = manifests[0]
+    records = {}
+    repeats = {}
+    overlaps = []
+    runs = []
+    for folder, manifest, analysis in zip(folders, manifests, analyses):
+        for key in ("input_sha256", "plan", "workload", "max_num_seqs"):
+            assert manifest[key] == reference[key], f"Different {key}: {folder}"
+        for run in manifest["runs"]:
+            policy = run["policy"]
+            path = folder / f"r{run['repeat']}_{policy}"
+            rows = [
+                json.loads(s)
+                for s in (path / "requests.jsonl").read_text().splitlines()
+            ]
+            records.setdefault(policy, []).extend(rows)
+            repeats[policy] = repeats.get(policy, 0) + 1
+            runs.append(dict(folder=folder.name, **run))
+        overlaps.extend(dict(folder=folder.name, **o) for o in analysis["overlap"])
+    policies = list(records)
+    baseline = "lru" if "lru" in policies else policies[0]
+
+    def key(row):
+        return row["app"], row["session"], row["turn"]
+
+    # Compare every candidate repeat to the first saved baseline, without
+    # treating that baseline as an independently repeated measurement.
+    count = len(json.loads((folders[0] / "trace.json").read_text()))
+    first = {key(r): r for r in records[baseline][:count]}
+    mismatches = {
+        p: sum(r["output_token_ids"] != first[key(r)]["output_token_ids"] for r in rows)
+        for p, rows in records.items()
+        if p != baseline
+    }
+    return dict(
+        status="complete",
+        policies=policies,
+        baseline=baseline,
+        repeats_by_policy=repeats,
+        requests_per_run=count,
+        input_sha256=reference["input_sha256"],
+        saved_sources_verified=True,
+        output_token_mismatches_by_policy=mismatches,
+        totals=compare(records, baseline),
+        overlap=overlaps,
+        runs=[
+            {
+                k: r[k]
+                for k in (
+                    "folder",
+                    "repeat",
+                    "policy",
+                    "summary",
+                    "elapsed_s",
+                    "evictions",
+                )
+            }
+            for r in runs
+        ],
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runs", type=Path, default=ROOT / "results/cpu_validation")
+    parser.add_argument("--runs", type=Path, nargs="+", default=DEFAULT_RUNS)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if args.output and args.output.resolve().is_relative_to(args.runs.resolve()):
+    if args.output and any(
+        args.output.resolve().is_relative_to(f.resolve()) for f in args.runs
+    ):
         parser.error(
             "Write recomputed analysis outside the original measurement directory."
         )
-    result = analyze(args.runs)
+    result = analyze_many(args.runs)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n")

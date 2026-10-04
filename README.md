@@ -29,7 +29,7 @@ JJ-distributed-LLM-inference/
 ├── 001_request_timing/               # Chat 대기·Agent 도구 실행 시간 → Figure 2
 ├── 002_workload_characteristics/     # 입력 길이·접두부 재사용 특성 → Figure 3
 ├── 003_instance_sharing/             # 캐시 재사용·부하 분산 시뮬레이션 → Figure 4
-├── 004_serving_experiments/          # 다중 세션 vLLM 실행과 LRU·QuotaServe 비교
+├── 004_serving_experiments/          # 다중 세션 GPU 실행과 네 회수 정책 비교
 └── docs/
     ├── QUOTASERVE_PAPER.md            # 논문 본문과 참고 문헌
     ├── figures/                      # 논문의 최종 PNG·SVG
@@ -59,13 +59,14 @@ JJ-distributed-LLM-inference/
 
 `benchmark`는 설정된 vLLM 서버가 필요하다. `004`의 새 서빙 실험은 `runner.py run --output <새 결과 경로>`로 실행한다.
 
-## 보존한 CPU 실험
+## GPU 실험
 
-[최종 CPU 검증](004_serving_experiments/results/cpu_validation/)은 Chat 20세션과 Agent 40세션을 세션당 5턴씩 재생한 결과다. 서버 동시 실행 한도는 16개이며, 응답 완료 후 Chat은 20초, Agent는 1초를 기다린다. 동일한 표본을 정책별로 세 번 실행하였다.
+[GPU 비교 결과](004_serving_experiments/results/gpu_comparison.md)는 A10G에서 Llama-3.2-3B-Instruct를 서빙하며 Chat 60세션과 Agent 120세션을 세션당 10턴씩 재생한 결과다. 동시 실행 한도는 64개이고 응답 완료 후 Chat은 20초, Agent는 1초를 기다린다. LRU·LFU·FIFO는 각 1회, 최종 QuotaServe는 2회 측정하였다.
 
-- 요청별 원자료, 서버 지표·로그, 실행 명세, 입력 trace, 측정 당시 소스 사본을 보존한다.
-- 원자료는 수정하지 않고, 추가 실행은 새로운 결과 디렉토리에 저장한다.
-- 입력 준비·실행·재집계·GPU 이전 방법은 [실험 README](004_serving_experiments/README.md)를 따른다.
+- 동일한 입력·KV 용량으로 측정한 기준 정책과 최종 QuotaServe의 요청 원자료, 서버 로그, 실행 명세와 소스 사본을 보존한다.
+- 전체 평균 TTFT는 LRU 424.64ms에서 QuotaServe 416.41ms로, 캐시 적중률은 64.638%에서 66.177%로 변했다. 앱별 결과와 반복 횟수의 차이는 결과 요약에 명시한다.
+- 600세션·6,000요청 입력도 준비되어 있으며 아직 측정하지 않았다.
+- 실행·입력 준비·재집계 방법은 [실험 README](004_serving_experiments/README.md)를 따른다.
 
 ## 저장소와 환경
 

@@ -1,90 +1,18 @@
-"""Regenerate the paper's held-out result plots from saved request records.
-
-Run with Python and matplotlib: python 004_serving_experiments/runner.py plot
-No serving run is started. Outputs are PNG and SVG files in docs/figures.
-"""
+"""Plot validated GPU results; write experiment figures outside the paper directory."""
 
 import argparse
 import json
-import math
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
 
-from client import summarize
+from analyze import DEFAULT_RUNS, ROOT, analyze_many
 
-
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "results" / "cpu_validation"
-OUT = ROOT.parent / "docs" / "figures"
-POLICIES = ("lru", "quotaserve")
-LABELS = ("Global LRU", "QuotaServe")
-# Match the reference figure's palette, serif type, boxed axes, and hatching.
-COLORS = ("#6f8fc4", "#57a865")
+OUT = ROOT / "results/figures"
 APPS = ("chat", "agent", "all")
-
-
-def read_results():
-    manifest = json.loads((DATA / "manifest.json").read_text())
-    expected = json.loads((DATA / "comparison.json").read_text())["totals"]
-    assert manifest["status"] == "complete" and len(manifest["runs"]) == 6
-    rows = []
-    for run in manifest["runs"]:
-        folder = DATA / f"r{run['repeat']}_{run['policy']}"
-        rows.extend(
-            {**json.loads(line), "repeat": run["repeat"]}
-            for line in (folder / "requests.jsonl").read_text().splitlines()
-        )
-    assert len(rows) == 1800 and {r["repeat"] for r in rows} == {0, 1, 2}
-    paired = {}
-    for r in rows:
-        assert math.isfinite(r["ttft_ms"]) and r["ttft_ms"] > 0
-        assert 0 <= r["cached_tokens"] <= r["prompt_tokens"]
-        key = (r["repeat"], r["app"], r["session"], r["turn"])
-        pair = paired.setdefault(key, {})
-        assert r["policy"] not in pair
-        pair[r["policy"]] = r
-    assert len(paired) == 900
-    for pair in paired.values():
-        assert set(pair) == set(POLICIES)
-        for field in ("prompt_tokens", "completion_tokens", "output_token_ids"):
-            assert pair["lru"][field] == pair["quotaserve"][field]
-    summaries = {}
-    for app in APPS:
-        summaries[app] = {}
-        for policy in POLICIES:
-            selected = [
-                r
-                for r in rows
-                if r["policy"] == policy and (app == "all" or r["app"] == app)
-            ]
-            actual = summarize(selected)
-            for key, value in expected[app][policy].items():
-                assert math.isclose(actual[key], value, rel_tol=1e-12, abs_tol=1e-9), (
-                    app,
-                    policy,
-                    key,
-                )
-            summaries[app][policy] = actual
-    for run in manifest["runs"]:
-        for app in APPS:
-            selected = [
-                r
-                for r in rows
-                if r["repeat"] == run["repeat"]
-                and r["policy"] == run["policy"]
-                and (app == "all" or r["app"] == app)
-            ]
-            actual = summarize(selected)
-            assert all(
-                math.isclose(actual[k], v, rel_tol=1e-12, abs_tol=1e-9)
-                for k, v in run["summary"][app].items()
-            )
-    return rows, summaries, manifest
 
 
 def style_axis(ax):
@@ -102,142 +30,9 @@ def save(fig, name):
     plt.close(fig)
 
 
-def plot_comparison(summaries, manifest):
-    fig, axes = plt.subplots(1, 4, figsize=(24.8, 5.1))
-    specs = (
-        ("ttft_ms_mean", 0.001, "(a) Mean TTFT", "TTFT (s)", 20),
-        ("ttft_ms_p95", 0.001, "(b) p95 TTFT", "TTFT (s)", 40),
-        ("cache_hit_rate", 100, "(c) Prefix cache hit rate", "KV-cache hit rate", 100),
-    )
-    for ax, (metric, scale, title, ylabel, ymax) in zip(axes, specs):
-        style_axis(ax)
-        for j, (policy, label, color) in enumerate(zip(POLICIES, LABELS, COLORS)):
-            values = [summaries[app][policy][metric] * scale for app in APPS]
-            positions = [i + (j - 0.5) * 0.38 for i in range(len(APPS))]
-            bars = ax.bar(
-                positions,
-                values,
-                width=0.31,
-                color=color,
-                edgecolor="white",
-                linewidth=1.0,
-                hatch=("\\", "/")[j],
-                label=label,
-            )
-            suffix = "%" if metric == "cache_hit_rate" else ""
-            ax.bar_label(
-                bars,
-                labels=[f"{v:.1f}{suffix}" for v in values],
-                padding=6,
-                fontsize=14,
-                fontweight="bold",
-            )
-        ax.set(
-            xticks=range(3),
-            xticklabels=["Chat", "Agent", "Overall"],
-            ylim=(0, ymax),
-            ylabel=ylabel,
-        )
-        ax.set_title(title, loc="left", pad=12, fontsize=17, fontweight="bold")
-        ax.set_yticks(range(0, ymax + 1, 20 if metric == "cache_hit_rate" else 5))
-        if metric == "cache_hit_rate":
-            ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-    counts = {}
-    for policy in POLICIES:
-        runs = [r for r in manifest["runs"] if r["policy"] == policy]
-        counts[policy] = {
-            key: sum(r["evictions"].get(key, 0) for r in runs)
-            for key in ("lru", "quotaserve_expired", "quotaserve")
-        }
-        assert sum(counts[policy].values()) == sum(
-            sum(r["evictions"].values()) for r in runs
-        )
-    ax = axes[3]
-    style_axis(ax)
-    lru_total = sum(counts["lru"].values())
-    baseline = ax.bar(
-        0, lru_total, width=0.6, color=COLORS[0], edgecolor="white", hatch="\\"
-    )
-    ax.bar_label(
-        baseline, labels=[f"{lru_total:,}"], padding=6, fontsize=14, fontweight="bold"
-    )
-    bottom = 0
-    routes = (
-        ("quotaserve_expired", "Expired sessions", COLORS[1], "/"),
-        ("quotaserve", "Above quota", "#a8d5ac", "//"),
-        ("lru", "Protection fallback", "#dddddd", "xx"),
-    )
-    for key, name, color, hatch in routes:
-        count = counts["quotaserve"][key]
-        if count:
-            ax.bar(
-                1,
-                count,
-                bottom=bottom,
-                width=0.6,
-                color=color,
-                edgecolor="white",
-                hatch=hatch,
-            )
-            ax.text(
-                1,
-                bottom + count / 2,
-                f"{name}\n{count:,}",
-                ha="center",
-                va="center",
-                fontsize=12,
-                bbox=dict(facecolor=color, edgecolor="none", pad=2),
-            )
-        bottom += count
-    ax.annotate(
-        f"{bottom:,}",
-        (1, bottom),
-        xytext=(0, 6),
-        textcoords="offset points",
-        ha="center",
-        va="bottom",
-        fontsize=14,
-        fontweight="bold",
-    )
-    if not counts["quotaserve"]["lru"]:
-        ax.text(
-            0.97,
-            0.97,
-            "Protection fallback: 0",
-            transform=ax.transAxes,
-            ha="right",
-            va="top",
-            fontsize=12,
-        )
-    ax.set(
-        xticks=[0, 1],
-        xticklabels=LABELS,
-        xlim=(-0.6, 1.6),
-        ylim=(0, 15000),
-        ylabel="Block evictions",
-    )
-    ax.set_yticks([0, 5000, 10000, 15000], ["0", "5,000", "10,000", "15,000"])
-    ax.set_title(
-        "(d) Cache block evictions", loc="left", pad=12, fontsize=17, fontweight="bold"
-    )
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(
-        handles,
-        labels,
-        loc="upper center",
-        ncol=2,
-        frameon=False,
-        bbox_to_anchor=(0.5, 1.025),
-    )
-    fig.subplots_adjust(top=0.82, bottom=0.14, left=0.035, right=0.995, wspace=0.32)
-    save(fig, "006_validation_app_results")
-
-
-def plot_policies(folder, name):
+def plot_policies(folders, name):
     """Plot any policy set from the validated run manifest."""
-    from analyze import analyze
-
-    result = analyze(folder)
+    result = analyze_many(folders)
     policies = result["policies"]
     colors = {
         "lru": "#6f8fc4",
@@ -251,7 +46,7 @@ def plot_policies(folder, name):
     for ax, (key, scale, title, ylabel) in zip(
         axes,
         (
-            ("ttft_ms_mean", 0.001, "(a) Mean TTFT", "TTFT (s)"),
+            ("ttft_ms_mean", 1, "(a) Mean TTFT", "TTFT (ms)"),
             ("cache_hit_rate", 100, "(b) Prefix cache hit rate", "Cache hit rate (%)"),
         ),
     ):
@@ -270,7 +65,12 @@ def plot_policies(folder, name):
                 edgecolor="white",
                 hatch=("\\", "//", "..", "/")[index % 4],
             )
-            ax.bar_label(bars, fmt="%.1f", padding=4, fontsize=10)
+            ax.bar_label(
+                bars,
+                fmt="%.0f" if key == "ttft_ms_mean" else "%.1f",
+                padding=4,
+                fontsize=10,
+            )
         ax.set(xticks=range(3), xticklabels=["Chat", "Agent", "Overall"], ylabel=ylabel)
         ax.set_ylim(
             bottom=0, top=100 if key == "cache_hit_rate" else ax.get_ylim()[1] * 1.15
@@ -300,39 +100,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "--runs",
         type=Path,
-        help="Additional comparison; default is the original validation figure",
+        nargs="+",
+        default=DEFAULT_RUNS,
+        help="Result folders with identical input and resource settings",
     )
     parser.add_argument(
         "--name",
-        default="policy_comparison",
-        help="Output figure basename for --runs",
+        default="gpu_policy_comparison",
+        help="Output figure basename",
     )
+    parser.add_argument("--output-dir", type=Path, default=OUT)
     args = parser.parse_args()
-    if args.runs:
-        assert Path(args.name).name == args.name
-        plot_policies(args.runs, args.name)
-        raise SystemExit(0)
-    rows, summaries, manifest = read_results()
-    plot_comparison(summaries, manifest)
-    print(
-        json.dumps(
-            {
-                "verified_request_pairs": 900,
-                "pooled": summaries,
-                "runs": [
-                    {
-                        k: r[k]
-                        for k in (
-                            "repeat",
-                            "policy",
-                            "elapsed_s",
-                            "evictions",
-                            "summary",
-                        )
-                    }
-                    for r in manifest["runs"]
-                ],
-            },
-            indent=2,
-        )
+    OUT = args.output_dir
+    assert Path(args.name).name == args.name
+    assert not OUT.resolve().is_relative_to((ROOT.parent / "docs").resolve()), (
+        "Keep experiment figures outside the paper directory."
     )
+    plot_policies(args.runs, args.name)

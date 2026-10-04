@@ -19,10 +19,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--config", type=Path, default=replay.ROOT / "configs/cpu_validation.json"
+        "--config", type=Path, default=replay.ROOT / "configs/gpu_validation.json"
     )
     parser.add_argument("--limit", type=int)
-    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument(
         "--policies", nargs="+", choices=replay.POLICIES, default=replay.POLICIES
     )
@@ -35,7 +35,7 @@ def main():
     assert len(set(args.policies)) == len(args.policies), "Duplicate policies"
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
-    trace = args.trace or replay.ROOT / "results/cpu_validation/trace.json"
+    trace = args.trace or replay.ROOT / "workloads/gpu_180sessions_10turns.json"
     rows = json.loads(trace.read_text())
     sessions = len({(r["app"], r["session"]) for r in rows})
     turns = sorted({r["turn"] for r in rows})

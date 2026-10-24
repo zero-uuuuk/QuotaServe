@@ -48,7 +48,7 @@ TraceLab의 도구 실행 시간은 내부 실행 시간이 제공되면 해당 
 
 ## 실행 방법
 
-연구 저장소 루트인 `JJ-distributed-LLM-inference/`에서 분석용 환경의 Python(`.venv/bin/python`)으로 실행한다.
+연구 저장소 루트인 `QuotaServe/`에서 분석용 환경의 Python(`.venv/bin/python`)으로 실행한다.
 
 ```bash
 curl -fL https://github.com/HPMLL/BurstGPT/releases/download/v2.0/BurstGPT_3.csv -o /tmp/BurstGPT_3.csv

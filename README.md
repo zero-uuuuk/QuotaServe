@@ -1,12 +1,12 @@
 <div align="center">
 
-# JJ Distributed LLM Inference
+# QuotaServe
 
 **클라우드 GPU 클러스터에서의 LLM 서빙 연구 · 한양대학교 졸업 프로젝트**
 
 _Hanyang University · Data Science · 2026_
 
-[![Branch](https://img.shields.io/badge/branch-research%2Fpaper--reading-blue?style=flat-square&logo=git)](https://github.com/zero-uuuuk/JJ-distributed-LLM-inference/tree/research/paper-reading-experiments)
+[![Branch](https://img.shields.io/badge/branch-research%2FQuotaServe-blue?style=flat-square&logo=git)](https://github.com/zero-uuuuk/QuotaServe/tree/research/QuotaServe)
 [![vLLM](https://img.shields.io/badge/based%20on-vLLM-6c47ff?style=flat-square&logo=pytorch)](https://github.com/zero-uuuuk/vllm)
 [![Status](https://img.shields.io/badge/status-In%20Progress-orange?style=flat-square)](#)
 
@@ -23,7 +23,7 @@ Chat과 Agent가 하나의 LLM 서빙 인스턴스에서 KV 캐시를 공유할 
 번호는 논문에서 근거를 제시하는 순서를 따른다. Figure 번호와는 별개이다.
 
 ```text
-JJ-distributed-LLM-inference/
+QuotaServe/
 ├── README.md                         # 프로젝트와 실행 구조 안내
 ├── requirements.txt                  # 데이터 분석·그림 생성 의존성
 ├── 001_request_timing/               # Chat 대기·Agent 도구 실행 시간 → Figure 2
@@ -70,10 +70,10 @@ JJ-distributed-LLM-inference/
 ## 저장소와 환경
 
 ```text
-QuotaServe/
+workspace/
 ├── vllm/                        # 수정한 vLLM의 독립 Git 저장소
 ├── .models/                     # 로컬 모델
-└── JJ-distributed-LLM-inference/ # 분석·실험·논문 저장소
+└── QuotaServe/                  # 분석·실험·논문 저장소
 ```
 
 정책 구현은 [vLLM 저장소](https://github.com/zero-uuuuk/vllm)에서 관리한다. 두 저장소를 같은 상위 디렉토리에 둔다. 서버 실행과 입력 준비에는 `vllm/.venv/bin/python`을, 데이터 분석과 그림 생성에는 이 저장소의 `.venv/bin/python`을 사용한다. 분석 의존성은 [requirements.txt](requirements.txt)에 정리되어 있다. `.venv`와 모델은 Git에 포함하지 않는다.

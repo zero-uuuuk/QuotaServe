@@ -28,7 +28,7 @@ Figure 3의 입력 길이는 저장된 JSONL에서 계산한다. 적중률 70.7%
 
 ## 실행
 
-아래 명령은 연구 저장소 `JJ-distributed-LLM-inference/`에서 실행한다. 서버 주소와 모델은 `config.yaml`에서 설정하며, `runner.py`는 서버를 직접 시작하지 않는다.
+아래 명령은 연구 저장소 `QuotaServe/`에서 실행한다. 서버 주소와 모델은 `config.yaml`에서 설정하며, `runner.py`는 서버를 직접 시작하지 않는다.
 
 ```sh
 .venv/bin/python 002_workload_characteristics/runner.py benchmark --workload chat

@@ -27,7 +27,7 @@ Figure 4는 동일한 Mooncake 트레이스와 KV 용량에서 세 가지 라우
 
 ## 재현 방법
 
-연구 저장소 루트인 `JJ-distributed-LLM-inference/`에서 분석용 Python 환경으로 실행한다. 그림 생성에는 Matplotlib이 필요하다.
+연구 저장소 루트인 `QuotaServe/`에서 분석용 Python 환경으로 실행한다. 그림 생성에는 Matplotlib이 필요하다.
 
 ```sh
 .venv/bin/python 003_instance_sharing/runner.py simulate

@@ -20,6 +20,6 @@
   },
   "repos": {
     "vllm": "84ffd71d330438b587b0dc8a56d83ac88969f87f",
-    "JJ-distributed-LLM-inference": "41bb2c4f8db7a0b54a8b8b9489d0ccd7e4fee840"
+    "QuotaServe": "41bb2c4f8db7a0b54a8b8b9489d0ccd7e4fee840"
   }
 }

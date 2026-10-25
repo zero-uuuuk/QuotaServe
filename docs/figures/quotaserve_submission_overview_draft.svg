@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="802" height="486" viewBox="0 0 802 486" role="img" aria-labelledby="figure-title figure-description">
   <title id="figure-title">QuotaServe architecture overview</title>
-  <desc id="figure-description">Chat and Agent requests enter the vLLM scheduler. The Demand tracker includes active and idle sessions, estimates session KV demand, and updates request interval statistics. The Quota allocator aggregates session demand by application and scales allocations to cache capacity. The Eviction controller prioritizes cache no longer linked to tracked sessions, then selects an LRU candidate from applications exceeding their soft quotas, and falls back to global LRU when needed. Request intervals directly inform eviction.</desc>
+  <desc id="figure-description">Chat and Agent requests enter the vLLM scheduler. The Demand tracker includes active and idle sessions, estimates session KV demand, and updates request interval statistics. The Quota allocator aggregates session demand by application and scales allocations to cache capacity. The Eviction controller selects an LRU candidate from applications exceeding their soft quotas, applies a reuse-window guard based on request intervals, and falls back to global LRU when needed.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth">
       <path d="M0 0 L8 4 L0 8 Z" fill="#26323D" />
@@ -57,8 +57,8 @@
     <rect x="564" y="150" width="226" height="38" fill="#F0BB87" />
     <rect class="edge" x="564" y="150" width="226" height="172" />
     <text class="module-title" x="677.0" y="175">Eviction controller</text>
-    <text class="body" x="578" y="219">1. Reclaim unlinked cache</text>
-    <text class="body" x="578" y="259">2. Pick above-quota LRU</text>
+    <text class="body" x="578" y="219">1. Pick above-quota LRU</text>
+    <text class="body" x="578" y="259" style="font-size:15.5px">2. Apply reuse-window guard</text>
     <text class="body" x="578" y="299">3. Fall back to global LRU</text>
   </g>
   <g id="module-flows">

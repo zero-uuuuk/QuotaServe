@@ -40,8 +40,20 @@ def plot_policies(folders, name):
         "lfu": "#d69b58",
         "fifo": "#9b80bc",
         "quotaserve": "#57a865",
+        "unicache": "#be6a83",
+        "quotaserve_active_only": "#d69b58",
+        "quotaserve_no_retired": "#9b80bc",
+        "quotaserve_no_reuse": "#6f8fc4",
     }
     labels = {"lru": "LRU", "lfu": "LFU", "fifo": "FIFO", "quotaserve": "QuotaServe"}
+    labels.update(
+        {
+            "unicache": "UniCache",
+            "quotaserve_active_only": "w/o idle demand",
+            "quotaserve_no_retired": "w/o retired priority",
+            "quotaserve_no_reuse": "w/o reuse guard",
+        }
+    )
     fig, axes = plt.subplots(1, 4, figsize=(26, 5.2))
     width = 0.8 / len(policies)
     for ax, (key, scale, title, ylabel) in zip(

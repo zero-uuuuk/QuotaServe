@@ -72,6 +72,57 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
 
 ## 실행
 
+### UniCache 및 ablation 추가 측정
+
+기존 LRU·LFU·FIFO·전체 QuotaServe 결과를 재사용하고 다음 네 정책만 추가
+측정한다. 입력 1,800건, Chat 20초·Agent 1초, 모델 revision, KV 용량과
+동시 실행 한도 및 지표 정의는 기존 설정과 같다. 정책당 1회 실행하며
+별도 표본이나 파라미터 탐색은 추가하지 않는다.
+
+| 정책 | 정의 |
+| --- | --- |
+| `unicache` | 공식 SimpleHYBRID의 Chat·Agent 경로를 V1으로 이식; 기본 CDF·온라인 가중치 사용 |
+| `quotaserve_active_only` | 대기 중 세션을 수요 합산에서만 제외 |
+| `quotaserve_no_retired` | 연결 제거 블록의 우선 회수만 제외 |
+| `quotaserve_no_reuse` | quota 후보에 대한 요청 간격 검사만 제외 |
+
+세 ablation 모두 세션 수명·관측과 안전한 할당 fallback은 유지한다.
+UniCache는 [공식 revision bc51340](https://github.com/xsyslab/UniCache/tree/bc51340e3d8a623ecdfc6372ed8b64ec978f1b15)을
+기준으로 하며, 단일 턴이나 OPT를 평가하는 실험은 아니다.
+
+서울 리전의 **온디맨드 g5.xlarge**와 Ubuntu 24.04 GPU AMI에서 실행한다.
+[ec2_bootstrap.sh](scripts/ec2_bootstrap.sh)는
+[이전 user data](https://github.com/zero-uuuuk/QuotaServe/blob/e2fbcb0425ca2ba432b87b819d9e0b6594932cba/docs/AWS_USER_GUIDE.md)를
+바탕으로 두 저장소와 Python 3.12.3 환경을 준비한다. 실행할 두 commit을
+`ENGINE_REF`·`RESEARCH_REF`로 지정할 수 있다. Torch 2.11.0과 Transformers
+4.57.6을 고정하고, 기존 소스의 upstream 공통 조상 `4d51588`의 CUDA 13
+precompiled wheel을 사용한다. 설정 실패 시 로그는
+`/var/log/quotaserve-bootstrap.log`에 남는다. 3시간 후 자동 정지하므로
+중단되어도 결과를 회수할 수 있다. 회수 후 인스턴스를 종료한다.
+
+Hugging Face 인증은 SSH로 별도 전달하고 user data나 저장소에 넣지 않는다.
+서버 준비가 끝나면 `/home/ubuntu/quotaserve-setup-ready`가 생성된다.
+EC2의 `/home/ubuntu/QuotaServe`에서 실행한다.
+
+```sh
+../vllm/.venv/bin/python 004_serving_experiments/scripts/prepare_gpu.py
+../vllm/.venv/bin/python 004_serving_experiments/runner.py run \
+  --output 004_serving_experiments/results/gpu_extensions \
+  --policies unicache quotaserve_active_only quotaserve_no_retired quotaserve_no_reuse
+../vllm/.venv/bin/python 004_serving_experiments/runner.py analyze \
+  --runs 004_serving_experiments/results/gpu_baselines \
+         004_serving_experiments/results/gpu_quotaserve \
+         004_serving_experiments/results/gpu_extensions \
+  --output 004_serving_experiments/results/gpu_extensions_comparison.json
+```
+
+`prepare_gpu.py`는 A10G와 라이브러리 버전을 확인하고 모델 파일의 해시를
+이전 측정과 대조한다. 실제 GPU·driver·라이브러리·소스 revision도 저장한다.
+새 manifest에는 정책별 설정과 변경 소스 해시를 기록한다. 이전 결과의
+메타데이터 해시 정비 이력은 [METADATA_PROVENANCE.md](results/METADATA_PROVENANCE.md)에 있다.
+
+### 기존 실행 명령
+
 연구 저장소 루트에서 실행한다. 수정 vLLM은 형제 디렉토리의 `../vllm/.venv`에 설치하고 모델은 `../.models/Llama-3.2-3B-Instruct`에 준비한다. 서버 옵션은 [gpu_quotaserve.json](configs/gpu_quotaserve.json)에서 관리한다.
 
 ```sh

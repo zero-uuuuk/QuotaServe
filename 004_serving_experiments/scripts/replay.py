@@ -14,7 +14,13 @@ from client import complete
 ROOT = Path(__file__).resolve().parents[1]
 
 PORT = 8146
-POLICIES = ["lru", "lfu", "fifo", "quotaserve"]
+BASELINE_POLICIES = ["lru", "lfu", "fifo", "quotaserve"]
+POLICIES = BASELINE_POLICIES + [
+    "unicache",
+    "quotaserve_active_only",
+    "quotaserve_no_retired",
+    "quotaserve_no_reuse",
+]
 GAUGES = [
     "vllm:num_requests_running",
     "vllm:num_requests_waiting",

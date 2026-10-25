@@ -89,6 +89,18 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
 | `quotaserve_no_reuse` | quota 후보에 대한 요청 간격 검사만 제외 |
 
 세 ablation 모두 세션 수명·관측과 안전한 할당 fallback은 유지한다.
+
+제출 원고의 기준 구성은 `quotaserve_no_retired`이다. 이 기준에서 유휴 수요만
+제외하는 `quotaserve_no_retired_active_only`와 요청 간격 guard만 제외하는
+`quotaserve_no_retired_no_reuse`를 비교한다. 세 구성 모두 우선 회수를 끈다.
+기존 정책 이름은 과거 측정을 재현하도록 동작을 유지한다.
+
+```sh
+../vllm/.venv/bin/python 004_serving_experiments/runner.py run \
+  --output 004_serving_experiments/results/gpu_no_retired_ablation \
+  --repeats 1 \
+  --policies quotaserve_no_retired quotaserve_no_retired_active_only quotaserve_no_retired_no_reuse
+```
 UniCache는 [공식 revision bc51340](https://github.com/xsyslab/UniCache/tree/bc51340e3d8a623ecdfc6372ed8b64ec978f1b15)을
 기준으로 하며, 단일 턴이나 OPT를 평가하는 실험은 아니다.
 

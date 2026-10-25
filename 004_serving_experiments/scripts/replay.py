@@ -20,6 +20,8 @@ POLICIES = BASELINE_POLICIES + [
     "quotaserve_active_only",
     "quotaserve_no_retired",
     "quotaserve_no_reuse",
+    "quotaserve_no_retired_active_only",
+    "quotaserve_no_retired_no_reuse",
 ]
 GAUGES = [
     "vllm:num_requests_running",

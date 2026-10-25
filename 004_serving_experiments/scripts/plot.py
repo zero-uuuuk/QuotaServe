@@ -48,6 +48,8 @@ def plot_policies(folders, name, selected_policies=None):
         "quotaserve_active_only": "#d69b58",
         "quotaserve_no_retired": "#9b80bc",
         "quotaserve_no_reuse": "#6f8fc4",
+        "quotaserve_no_retired_active_only": "#d69b58",
+        "quotaserve_no_retired_no_reuse": "#6f8fc4",
     }
     labels = {"lru": "LRU", "lfu": "LFU", "fifo": "FIFO", "quotaserve": "QuotaServe"}
     labels.update(
@@ -56,6 +58,8 @@ def plot_policies(folders, name, selected_policies=None):
             "quotaserve_active_only": "w/o idle demand",
             "quotaserve_no_retired": "w/o retired priority",
             "quotaserve_no_reuse": "w/o reuse guard",
+            "quotaserve_no_retired_active_only": "w/o idle demand (no retired)",
+            "quotaserve_no_retired_no_reuse": "w/o reuse guard (no retired)",
         }
     )
     fig, axes = plt.subplots(1, 4, figsize=(26, 5.2))

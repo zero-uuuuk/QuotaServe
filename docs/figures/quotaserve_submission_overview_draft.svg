@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="802" height="486" viewBox="0 0 802 486" role="img" aria-labelledby="figure-title figure-description">
+  <title id="figure-title">QuotaServe architecture overview</title>
+  <desc id="figure-description">Chat and Agent requests enter the vLLM scheduler. The Demand tracker includes active and idle sessions, estimates session KV demand, and updates request interval statistics. The Quota allocator aggregates session demand by application and scales allocations to cache capacity. The Eviction controller prioritizes cache no longer linked to tracked sessions, then selects an LRU candidate from applications exceeding their soft quotas, and falls back to global LRU when needed. Request intervals directly inform eviction.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#26323D" />
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; font-weight: 400; fill: #17212B; }
+      .outline { stroke: #26323D; stroke-width: 1.5; fill: #FFF; }
+      .edge { fill: none; stroke: #26323D; stroke-width: 1.5; stroke-linejoin: round; }
+      .flow { marker-end: url(#arrow); }
+      .module-title { font-size: 19px; font-weight: 700; text-anchor: middle; }
+      .body { font-size: 17px; }
+      .context { font-size: 17px; font-weight: 700; text-anchor: middle; }
+      .edge-label { font-size: 14px; text-anchor: middle; }
+      .short-label { font-size: 12px; text-anchor: middle; }
+      .legend { font-size: 14px; }
+      .tile { stroke: #34424E; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="802" height="486" fill="#FFF" />
+  <g id="request-context">
+    <rect class="outline" x="306.0" y="12" width="74" height="30" />
+    <text class="context" x="343.0" y="33">Chat</text>
+    <rect class="outline" x="422.0" y="12" width="74" height="30" />
+    <text class="context" x="459.0" y="33">Agent</text>
+    <path class="edge" d="M343.0 42 V51 H459.0 V42" />
+    <path class="edge flow" d="M401.0 51 V66" />
+    <rect x="308.0" y="66" width="186" height="36" fill="#F3F4F5" stroke="#26323D" stroke-width="1.5" />
+    <text class="context" x="401.0" y="90">vLLM scheduler</text>
+    <path class="edge flow" d="M308.0 84 H136.0 V150" />
+    <text class="edge-label" x="222.0" y="109">Request events</text>
+    <path class="edge flow" d="M494.0 84 H677.0 V150" />
+    <text class="edge-label" x="585.5" y="109">Allocation request</text>
+  </g>
+  <g id="demand-tracker">
+    <rect x="12" y="150" width="248" height="172" fill="#FFF" />
+    <rect x="12" y="150" width="248" height="38" fill="#A8D0EA" />
+    <rect class="edge" x="12" y="150" width="248" height="172" />
+    <text class="module-title" x="136.0" y="175">Demand tracker</text>
+    <text class="body" x="26" y="219">Track active &amp; idle sessions</text>
+    <text class="body" x="26" y="259">Estimate session KV demand</text>
+    <text class="body" x="26" y="299">Update interval statistics</text>
+  </g>
+  <g id="quota-allocator">
+    <rect x="308" y="150" width="208" height="172" fill="#FFF" />
+    <rect x="308" y="150" width="208" height="38" fill="#AED8AE" />
+    <rect class="edge" x="308" y="150" width="208" height="172" />
+    <text class="module-title" x="412.0" y="175">Quota allocator</text>
+    <text class="body" x="322" y="219">Sum demand per app</text>
+    <text class="body" x="322" y="259">Scale to cache capacity</text>
+    <text class="body" x="322" y="299">Set soft quotas</text>
+  </g>
+  <g id="eviction-controller">
+    <rect x="564" y="150" width="226" height="172" fill="#FFF" />
+    <rect x="564" y="150" width="226" height="38" fill="#F0BB87" />
+    <rect class="edge" x="564" y="150" width="226" height="172" />
+    <text class="module-title" x="677.0" y="175">Eviction controller</text>
+    <text class="body" x="578" y="219">1. Reclaim unlinked cache</text>
+    <text class="body" x="578" y="259">2. Pick above-quota LRU</text>
+    <text class="body" x="578" y="299">3. Fall back to global LRU</text>
+  </g>
+  <g id="module-flows">
+    <path class="edge flow" d="M260 245 H308" />
+    <text class="short-label" x="284" y="215">
+      <tspan x="284">Session</tspan>
+      <tspan x="284" dy="15">demand</tspan>
+    </text>
+    <path class="edge flow" d="M516 245 H564" />
+    <text class="short-label" x="540" y="215">
+      <tspan x="540">Soft</tspan>
+      <tspan x="540" dy="15">quotas</tspan>
+    </text>
+    <path class="edge flow" stroke-dasharray="7 5" d="M136.0 322 V358 H600 V324" />
+    <text class="edge-label" x="368.0" y="347">Request intervals</text>
+    <path class="edge flow" d="M656 406 V324" />
+    <text class="legend" x="666" y="366" style="font-size:12px">Occupancy</text>
+    <path class="edge flow" d="M736 322 V406" />
+    <text class="legend" x="746" y="354" style="font-size:12px">
+      <tspan x="746">Selected</tspan>
+      <tspan x="746" dy="17">cache</tspan>
+    </text>
+  </g>
+  <g id="shared-cache">
+    <rect x="12" y="406" width="778" height="68" fill="#F7F8F9" stroke="#26323D" stroke-width="1.5" />
+    <text class="module-title" x="401.0" y="431" style="font-size:18px">Shared KV cache</text>
+    <g id="cache-tiles">
+      <rect class="tile" x="32" y="444" width="34" height="18" fill="#B9D9ED" />
+      <rect class="tile" x="70" y="444" width="34" height="18" fill="#B9D9ED" />
+      <rect class="tile" x="108" y="444" width="34" height="18" fill="#B9D9ED" />
+      <rect class="tile" x="146" y="444" width="34" height="18" fill="#C1DFC3" />
+      <rect class="tile" x="184" y="444" width="34" height="18" fill="#C1DFC3" />
+      <rect class="tile" x="222" y="444" width="34" height="18" fill="#C1DFC3" />
+      <rect class="tile" x="260" y="444" width="34" height="18" fill="#FFF" />
+      <rect class="tile" x="298" y="444" width="34" height="18" fill="#FFF" />
+      <rect class="tile" x="336" y="444" width="34" height="18" fill="#FFF" />
+      <rect class="tile" x="374" y="444" width="34" height="18" fill="#FFF" />
+    </g>
+    <g id="cache-legend">
+      <rect class="tile" x="472" y="444" width="18" height="18" fill="#B9D9ED" />
+      <text class="legend" x="498" y="458">Chat</text>
+      <rect class="tile" x="576" y="444" width="18" height="18" fill="#C1DFC3" />
+      <text class="legend" x="602" y="458">Agent</text>
+      <rect class="tile" x="680" y="444" width="18" height="18" fill="#FFF" />
+      <text class="legend" x="706" y="458">Free</text>
+    </g>
+  </g>
+</svg>

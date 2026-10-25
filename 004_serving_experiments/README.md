@@ -93,7 +93,12 @@ UniCache는 [공식 revision bc51340](https://github.com/xsyslab/UniCache/tree/b
 서울 리전의 **온디맨드 g5.xlarge**와 Ubuntu 24.04 GPU AMI에서 실행한다.
 [ec2_bootstrap.sh](scripts/ec2_bootstrap.sh)는
 [이전 user data](https://github.com/zero-uuuuk/QuotaServe/blob/e2fbcb0425ca2ba432b87b819d9e0b6594932cba/docs/AWS_USER_GUIDE.md)를
-바탕으로 두 저장소와 Python 3.12.3 환경을 준비한다. 실행할 두 commit을
+바탕으로 두 저장소와 Python 3.12.3 환경을 준비한다. 개인 저장소 접근에는
+로컬에서 생성한 Git bundle을 `/home/ubuntu/quotaserve-research.bundle`과
+`/home/ubuntu/quotaserve-vllm.bundle`로 SSH 전송한다. 두 bundle이 업로드될
+때까지 user data가 기다리며 GitHub 인증 정보는 서버에 복사하지 않는다.
+로컬의 각 저장소에서 `git bundle create /path/to/bundle experiment/unicache-ablation`로 생성한다.
+실행할 두 commit을
 `ENGINE_REF`·`RESEARCH_REF`로 지정할 수 있다. Torch 2.11.0과 Transformers
 4.57.6을 고정하고, 기존 소스의 upstream 공통 조상 `4d51588`의 CUDA 13
 precompiled wheel을 사용한다. 설정 실패 시 로그는

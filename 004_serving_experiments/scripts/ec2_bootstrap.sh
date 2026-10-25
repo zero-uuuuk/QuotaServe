@@ -12,16 +12,19 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y git build-essential curl
 nvidia-smi
+touch /home/ubuntu/quotaserve-upload-ready
+while [ ! -f /home/ubuntu/quotaserve-research.bundle ] || \
+      [ ! -f /home/ubuntu/quotaserve-vllm.bundle ]; do
+    sleep 5
+done
 
 runuser -u ubuntu -- env ENGINE_REF="$ENGINE_REF" RESEARCH_REF="$RESEARCH_REF" bash <<'SETUP'
 set -euo pipefail
 cd /home/ubuntu
 curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="/home/ubuntu/.local/bin:$PATH"
-git clone --filter=blob:none --single-branch --branch experiment/unicache-ablation \
-    https://github.com/zero-uuuuk/QuotaServe.git
-git clone --filter=blob:none --single-branch --branch experiment/unicache-ablation \
-    https://github.com/zero-uuuuk/vllm.git
+git clone --branch experiment/unicache-ablation /home/ubuntu/quotaserve-research.bundle QuotaServe
+git clone --branch experiment/unicache-ablation /home/ubuntu/quotaserve-vllm.bundle vllm
 git -C QuotaServe checkout "$RESEARCH_REF"
 git -C vllm checkout "$ENGINE_REF"
 cd vllm

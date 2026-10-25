@@ -114,7 +114,7 @@ def main():
                     "cdf": {"chat": [4.77, 1.279], "agent": [1.81, 1.092]},
                     "hit_history": 500,
                     "other_queue_decay": 0.95,
-                    "weight_update": "At eviction, once per multiple of 10 first-observed requests",
+                    "weight_update": "At eviction, once per multiple of 10 first-scheduled requests",
                     "last_access": "Final request-reference release time at the V1 seam",
                 }
                 if policy == "unicache"

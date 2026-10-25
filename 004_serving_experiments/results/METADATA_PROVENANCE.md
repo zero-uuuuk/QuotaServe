@@ -1,6 +1,6 @@
 # Historical metadata checksums
 
-The original request records, metrics and server logs are unchanged. Commit `bea54e6` renamed repository paths in metadata; commit `f777095` also simplified collection descriptions. Their checksum files were not updated. Before pooling the existing runs with the new policies, only the three metadata hashes below were refreshed. Every other saved artifact already matched its recorded hash.
+The original request records, metrics and server logs are unchanged. The recorded manifest checksums match commit `f777095`, and the recorded QuotaServe summary checksum matches `74df299`. Later, commit `bea54e6` renamed repository paths in those metadata files without refreshing their checksums. Before pooling the existing runs with the new policies, only the three metadata hashes below were refreshed. Every other saved artifact already matched its recorded hash.
 
 | File | Previously recorded SHA-256 | Current SHA-256 |
 | --- | --- | --- |

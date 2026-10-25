@@ -97,6 +97,7 @@ UniCache는 [공식 revision bc51340](https://github.com/xsyslab/UniCache/tree/b
 로컬에서 생성한 Git bundle을 `/home/ubuntu/quotaserve-research.bundle`과
 `/home/ubuntu/quotaserve-vllm.bundle`로 SSH 전송한다. 두 bundle이 업로드될
 때까지 user data가 기다리며 GitHub 인증 정보는 서버에 복사하지 않는다.
+업로드 중인 파일은 `.part` 이름으로 두고 전송 완료 후 최종 이름으로 바꾼다.
 로컬의 각 저장소에서 `git bundle create /path/to/bundle experiment/unicache-ablation`로 생성한다.
 실행할 두 commit을
 `ENGINE_REF`·`RESEARCH_REF`로 지정할 수 있다. Torch 2.11.0과 Transformers

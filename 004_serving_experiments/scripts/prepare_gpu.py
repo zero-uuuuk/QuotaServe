@@ -1,5 +1,6 @@
 """Download the measured model revision and verify the GPU/runtime before replay."""
 
+import argparse
 import hashlib
 from importlib.metadata import version
 import json
@@ -15,6 +16,11 @@ WORKSPACE = ROOT.parents[1]
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / "results/gpu_extensions_setup"
+    )
+    args = parser.parse_args()
     recorded = json.loads((ROOT / "results/gpu_setup/runtime.json").read_text())
     plan = json.loads((ROOT / "configs/gpu_quotaserve.json").read_text())
     gpu = subprocess.check_output(
@@ -42,8 +48,8 @@ def main():
     if not model.exists():
         model.symlink_to(snapshot, target_is_directory=True)
     assert model.resolve() == snapshot.resolve()
-    output = ROOT / "results/gpu_extensions_setup"
-    output.mkdir(exist_ok=True)
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
     runtime = dict(
         python=sys.version,
         platform=platform.platform(),
@@ -54,9 +60,12 @@ def main():
         precompiled_upstream_revision="4d51588e2381018348f1022dfa3a7698899805b7",
         repos={
             name: subprocess.check_output(
-                ["git", "-C", str(WORKSPACE / name), "rev-parse", "HEAD"], text=True
+                ["git", "-C", str(path), "rev-parse", "HEAD"], text=True
             ).strip()
-            for name in ("QuotaServe", "vllm")
+            for name, path in (
+                ("QuotaServe", ROOT.parent),
+                ("vllm", WORKSPACE / "vllm"),
+            )
         },
     )
     (output / "runtime.json").write_text(json.dumps(runtime, indent=2) + "\n")

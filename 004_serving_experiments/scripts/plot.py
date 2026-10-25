@@ -31,9 +31,9 @@ def save(fig, name):
     plt.close(fig)
 
 
-def plot_policies(folders, name, selected_policies=None):
+def plot_policies(folders, name, selected_policies=None, baseline=None):
     """Plot any policy set from the validated run manifest."""
-    result = analyze_many(folders)
+    result = analyze_many(folders, baseline)
     policies = selected_policies or result["policies"]
     if len(set(policies)) != len(policies) or not set(policies) <= set(
         result["policies"]
@@ -48,6 +48,8 @@ def plot_policies(folders, name, selected_policies=None):
         "quotaserve_active_only": "#d69b58",
         "quotaserve_no_retired": "#9b80bc",
         "quotaserve_no_reuse": "#6f8fc4",
+        "quotaserve_no_retired_active_only": "#d69b58",
+        "quotaserve_no_retired_no_reuse": "#6f8fc4",
     }
     labels = {"lru": "LRU", "lfu": "LFU", "fifo": "FIFO", "quotaserve": "QuotaServe"}
     labels.update(
@@ -56,8 +58,16 @@ def plot_policies(folders, name, selected_policies=None):
             "quotaserve_active_only": "w/o idle demand",
             "quotaserve_no_retired": "w/o retired priority",
             "quotaserve_no_reuse": "w/o reuse guard",
+            "quotaserve_no_retired_active_only": "w/o idle demand",
+            "quotaserve_no_retired_no_reuse": "w/o reuse guard",
         }
     )
+    if any(
+        p in policies
+        for p in ("quotaserve_no_retired_active_only", "quotaserve_no_retired_no_reuse")
+    ):
+        labels["quotaserve_no_retired"] = "QuotaServe"
+        colors["quotaserve_no_retired"] = "#57a865"
     fig, axes = plt.subplots(1, 4, figsize=(26, 5.2))
     width = 0.8 / len(policies)
     for ax, (key, scale, title, ylabel) in zip(
@@ -115,8 +125,14 @@ def plot_policies(folders, name, selected_policies=None):
         xticklabels=[
             {
                 "quotaserve_active_only": "w/o idle\ndemand",
-                "quotaserve_no_retired": "w/o retired\npriority",
+                "quotaserve_no_retired": (
+                    "QuotaServe"
+                    if labels["quotaserve_no_retired"] == "QuotaServe"
+                    else "w/o retired\npriority"
+                ),
                 "quotaserve_no_reuse": "w/o reuse\nguard",
+                "quotaserve_no_retired_active_only": "w/o idle\ndemand",
+                "quotaserve_no_retired_no_reuse": "w/o reuse\nguard",
             }.get(p, labels.get(p, p))
             for p in policies
         ],
@@ -165,7 +181,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--policies", nargs="+", help="Measured policies to show, in order"
     )
+    parser.add_argument("--baseline", help="Measured policy used as the reference")
     args = parser.parse_args()
     OUT = args.output_dir
     assert Path(args.name).name == args.name
-    plot_policies(args.runs, args.name, args.policies)
+    plot_policies(args.runs, args.name, args.policies, args.baseline)

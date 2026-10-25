@@ -66,6 +66,16 @@ class CombinedAnalysisTest(unittest.TestCase):
                 self.assertEqual(q["requests"], 4)
                 self.assertEqual(q["ttft_ms_mean"], 50)
                 self.assertEqual(q["ttft_ms_p95"], 80)
+                selected = analyze_many(folders, baseline="quotaserve")
+                self.assertEqual(selected["baseline"], "quotaserve")
+                self.assertEqual(
+                    selected["totals"]["all"]["versus_baseline"]["lru"][
+                        "ttft_reduction_pct"
+                    ],
+                    -100,
+                )
+                with self.assertRaisesRegex(AssertionError, "Unknown baseline"):
+                    analyze_many(folders, baseline="missing")
                 manifest["plan"]["kv_bytes"] = 2048
                 (folders[1] / "manifest.json").write_text(json.dumps(manifest))
                 with self.assertRaisesRegex(AssertionError, "Different plan"):

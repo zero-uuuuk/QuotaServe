@@ -74,7 +74,7 @@ def main():
         session_idle_prior_s=60,
         session_idle_rule="max(5 s, 3 * EWMA of observed return gap); alpha 0.2; prior 60 s; queued/running sessions never expire",
         demand_rule="Sum per session of max(latest completed physical footprint, arrived full-attention prompt block estimate); per-app mean for otherwise unobserved sessions; scale only if total exceeds capacity",
-        eviction_order="Uncached free blocks; unreferenced cache retired by timeout or superseded completed context in LRU order; above-quota LRU, using global LRU instead while the eligible prefix is within its observed mean return gap plus two EWMA standard deviations (capped at idle timeout); global LRU pressure fallback",
+        eviction_order="Uncached free blocks; retired-cache priority only when policy_settings.retired_priority is true; above-quota LRU with the observed-return-window guard only when policy_settings.reuse_guard is true; global LRU pressure fallback",
         session_metadata="Same explicit session IDs for both policies; no end-of-session or future-turn information",
         input_sha256=digest(root / "trace.json"),
         trace_source=str(trace.resolve()),
@@ -106,7 +106,28 @@ def main():
                 "quotaserve_active_only": "Exclude waiting sessions from demand only; keep lifecycle, fallback demand and gap tracking",
                 "quotaserve_no_retired": "Skip retired-block priority only; keep tracking and ordinary eligibility",
                 "quotaserve_no_reuse": "Skip return-gap guard only; keep quotas, gap tracking and pressure fallback",
+                "quotaserve_no_retired_active_only": "From no-retired reference: exclude waiting sessions from demand only; preserve lifecycle, gap tracking and reuse guard",
+                "quotaserve_no_retired_no_reuse": "From no-retired reference: skip return-gap guard only; preserve idle demand, quotas, gap tracking and pressure fallback",
             }.get(policy),
+            **(
+                {
+                    "retired_priority": policy
+                    not in (
+                        "quotaserve_no_retired",
+                        "quotaserve_no_retired_active_only",
+                        "quotaserve_no_retired_no_reuse",
+                    ),
+                    "idle_demand": policy
+                    not in (
+                        "quotaserve_active_only",
+                        "quotaserve_no_retired_active_only",
+                    ),
+                    "reuse_guard": policy
+                    not in ("quotaserve_no_reuse", "quotaserve_no_retired_no_reuse"),
+                }
+                if policy.startswith("quotaserve")
+                else {}
+            ),
             **(
                 {
                     "upstream_revision": "bc51340e3d8a623ecdfc6372ed8b64ec978f1b15",

@@ -31,17 +31,33 @@ def save(fig, name):
     plt.close(fig)
 
 
-def plot_policies(folders, name):
+def plot_policies(folders, name, selected_policies=None):
     """Plot any policy set from the validated run manifest."""
     result = analyze_many(folders)
-    policies = result["policies"]
+    policies = selected_policies or result["policies"]
+    if len(set(policies)) != len(policies) or not set(policies) <= set(
+        result["policies"]
+    ):
+        raise ValueError("Select distinct policies present in the measured runs")
     colors = {
         "lru": "#6f8fc4",
         "lfu": "#d69b58",
         "fifo": "#9b80bc",
         "quotaserve": "#57a865",
+        "unicache": "#be6a83",
+        "quotaserve_active_only": "#d69b58",
+        "quotaserve_no_retired": "#9b80bc",
+        "quotaserve_no_reuse": "#6f8fc4",
     }
     labels = {"lru": "LRU", "lfu": "LFU", "fifo": "FIFO", "quotaserve": "QuotaServe"}
+    labels.update(
+        {
+            "unicache": "UniCache",
+            "quotaserve_active_only": "w/o idle demand",
+            "quotaserve_no_retired": "w/o retired priority",
+            "quotaserve_no_reuse": "w/o reuse guard",
+        }
+    )
     fig, axes = plt.subplots(1, 4, figsize=(26, 5.2))
     width = 0.8 / len(policies)
     for ax, (key, scale, title, ylabel) in zip(
@@ -96,7 +112,14 @@ def plot_policies(folders, name):
         ax.bar_label(bars, labels=[f"{count:,.0f}"], padding=5, fontsize=11)
     ax.set(
         xticks=range(len(policies)),
-        xticklabels=[labels.get(p, p) for p in policies],
+        xticklabels=[
+            {
+                "quotaserve_active_only": "w/o idle\ndemand",
+                "quotaserve_no_retired": "w/o retired\npriority",
+                "quotaserve_no_reuse": "w/o reuse\nguard",
+            }.get(p, labels.get(p, p))
+            for p in policies
+        ],
         ylabel="Block evictions / run",
         ylim=(0, ax.get_ylim()[1] * 1.15),
     )
@@ -139,7 +162,10 @@ if __name__ == "__main__":
         help="Output figure basename",
     )
     parser.add_argument("--output-dir", type=Path, default=OUT)
+    parser.add_argument(
+        "--policies", nargs="+", help="Measured policies to show, in order"
+    )
     args = parser.parse_args()
     OUT = args.output_dir
     assert Path(args.name).name == args.name
-    plot_policies(args.runs, args.name)
+    plot_policies(args.runs, args.name, args.policies)

@@ -24,7 +24,10 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument(
-        "--policies", nargs="+", choices=replay.POLICIES, default=replay.POLICIES
+        "--policies",
+        nargs="+",
+        choices=replay.POLICIES,
+        default=replay.BASELINE_POLICIES,
     )
     parser.add_argument("--trace", type=Path)
     parser.add_argument(
@@ -97,6 +100,29 @@ def main():
         think_seconds={"chat": 20, "agent": 1},
         output="Original reference token lengths; generated text not fed to next turn",
     )
+    manifest["policy_settings"] = {
+        policy: {
+            "ablation": {
+                "quotaserve_active_only": "Exclude waiting sessions from demand only; keep lifecycle, fallback demand and gap tracking",
+                "quotaserve_no_retired": "Skip retired-block priority only; keep tracking and ordinary eligibility",
+                "quotaserve_no_reuse": "Skip return-gap guard only; keep quotas, gap tracking and pressure fallback",
+            }.get(policy),
+            **(
+                {
+                    "upstream_revision": "bc51340e3d8a623ecdfc6372ed8b64ec978f1b15",
+                    "scope": "Public SimpleHYBRID multi-turn Chat/Agent queues; default CDFs; no OPT",
+                    "cdf": {"chat": [4.77, 1.279], "agent": [1.81, 1.092]},
+                    "hit_history": 500,
+                    "other_queue_decay": 0.95,
+                    "weight_update": "At eviction, once per multiple of 10 first-scheduled requests",
+                    "last_access": "Final request-reference release time at the V1 seam",
+                }
+                if policy == "unicache"
+                else {}
+            ),
+        }
+        for policy in args.policies
+    }
     sources = [
         replay.ROOT / "scripts" / name
         for name in ("run.py", "replay.py", "client.py", "server.py", "metrics.py")
@@ -115,8 +141,10 @@ def main():
         for path in (
             "vllm/v1/request.py",
             "vllm/v1/core/quota_serve.py",
+            "vllm/v1/core/unicache.py",
             "vllm/v1/core/eviction_policy.py",
             "vllm/v1/core/block_pool.py",
+            "vllm/v1/core/kv_cache_manager.py",
             "vllm/v1/core/sched/scheduler.py",
         )
     ]
@@ -151,7 +179,7 @@ def main():
                         for s in log.splitlines()
                         if "QuotaServe" in s and "quotas:" in s
                     ]
-                    if policy == "quotaserve":
+                    if policy.startswith("quotaserve"):
                         assert counts, (
                             "Session-aware policy was not observed in server logs"
                         )

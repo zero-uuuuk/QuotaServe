@@ -66,6 +66,7 @@ QuotaServe/
 - 동일한 입력·KV 용량으로 측정한 기준 정책과 최종 QuotaServe의 요청 원자료, 서버 로그, 실행 명세와 소스 파일 해시를 보존한다.
 - 전체 평균 TTFT는 LRU 424.64ms에서 QuotaServe 413.73ms로, 캐시 적중률은 64.638%에서 66.098%로 변했다. 앱별 결과는 결과 요약에 명시한다.
 - 실행·입력 준비·재집계 방법은 [실험 README](004_serving_experiments/README.md)를 따른다.
+- [UniCache 비교 및 세 가지 ablation 추가 평가](docs/UNICACHE_ABLATION_EVALUATION.md)는 기존 기준 결과를 재사용한 서울 온디맨드 g5.xlarge의 추가 측정이다. 결과·그림·한계는 별도 보고서에 정리했다.
 
 ## 저장소와 환경
 

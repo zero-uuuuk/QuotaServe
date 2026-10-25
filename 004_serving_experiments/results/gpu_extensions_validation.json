@@ -1,0 +1,22 @@
+{
+  "status": "complete",
+  "archive_sha256": "4e1ec378a63457c20a2b5027df2e6ad5935e91ea2cc9c384075d111dd7ff37d3",
+  "final_requests": 7200,
+  "retained_baseline_requests": 7200,
+  "policies": [
+    "lru",
+    "lfu",
+    "fifo",
+    "quotaserve",
+    "unicache",
+    "quotaserve_active_only",
+    "quotaserve_no_retired",
+    "quotaserve_no_reuse"
+  ],
+  "setup_files_verified": 16,
+  "source_files_verified": 15,
+  "disabled_retired_path_count": 0,
+  "disabled_reuse_path_count": 0,
+  "gpu_policy_tests_passed": 62,
+  "harness_tests_passed": 10
+}

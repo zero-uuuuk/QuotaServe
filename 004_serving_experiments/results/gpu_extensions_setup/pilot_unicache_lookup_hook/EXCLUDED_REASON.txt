@@ -1,0 +1,1 @@
+Interrupted technical pilot at engine a3ea997a1. Statistics were moved from prefix lookup to first scheduler admission to match upstream ordering. Final four-policy runs use 1fc61b39a; the pilot is excluded from comparison for this implementation correction, not by performance.

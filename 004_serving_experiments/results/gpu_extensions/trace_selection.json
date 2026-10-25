@@ -1,0 +1,1130 @@
+{
+  "model": "/home/ubuntu/.cache/huggingface/hub/models--meta-llama--Llama-3.2-3B-Instruct/snapshots/0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "seed": 20261004,
+  "source_revisions": {
+    "chat": "192ab2185289094fc556ec8ce5ce1e8e587154ca",
+    "agent": "04e8940f5b6736a7ce8d22224fe2f2af74163ed2"
+  },
+  "session_arrivals": {
+    "distribution": "exponential interarrival",
+    "rate": 1.0,
+    "seed": 20261005
+  },
+  "think_seconds": {
+    "chat": 20,
+    "agent": 1
+  },
+  "turns_per_session": 10,
+  "max_model_len": 16384,
+  "selection": "Random original rows without replacement; first N turns; whole-session context filter; no truncation",
+  "selected": [
+    {
+      "app": "chat",
+      "source_index": 30007,
+      "session": "chat_30007",
+      "sha256": "678f855df46aa6e3253002c79436e626795ee513aeabf671b6e91891ee9ebc35"
+    },
+    {
+      "app": "chat",
+      "source_index": 66309,
+      "session": "chat_66309",
+      "sha256": "753d9df2f102dfadcb3f2f16e3ee45155a5a04298a969dfacb4c6273908dd3d3"
+    },
+    {
+      "app": "chat",
+      "source_index": 55420,
+      "session": "chat_55420",
+      "sha256": "96c5d50a4460b15e40659f442bb423e2af069e847b8892cb86a5f2cfb0bb1388"
+    },
+    {
+      "app": "chat",
+      "source_index": 66607,
+      "session": "chat_66607",
+      "sha256": "a31a055b9378193a431f6952d14d687bd34e7ae392695ff267ce468b93035149"
+    },
+    {
+      "app": "chat",
+      "source_index": 8618,
+      "session": "chat_8618",
+      "sha256": "2c0d7275b3e73693d3893b979dd5448d0d758b9f0dde0b7ac98ff5255ab01e16"
+    },
+    {
+      "app": "chat",
+      "source_index": 22839,
+      "session": "chat_22839",
+      "sha256": "206784aff533016c520186dfa5078b13bca3e4a5116a8082ed625b54f60a51ba"
+    },
+    {
+      "app": "chat",
+      "source_index": 34341,
+      "session": "chat_34341",
+      "sha256": "b6d523bf104303378fd914be8e73ec126497f98ba8633480c8d838de52611014"
+    },
+    {
+      "app": "chat",
+      "source_index": 17026,
+      "session": "chat_17026",
+      "sha256": "fa47243593b21445f05d2168083448e1e0fd6375fe4aa2589f74c74abb6bd03f"
+    },
+    {
+      "app": "chat",
+      "source_index": 77389,
+      "session": "chat_77389",
+      "sha256": "764d22cf7c262049d7968c05e95dc223b511a48cdebaf24eb38ff1300c13836a"
+    },
+    {
+      "app": "chat",
+      "source_index": 78746,
+      "session": "chat_78746",
+      "sha256": "1de1b76d77140940734998fb1b8de9886e2df0cb01bfe471aeab4dc0faaef085"
+    },
+    {
+      "app": "chat",
+      "source_index": 14970,
+      "session": "chat_14970",
+      "sha256": "16df31ab1359bd500f81e2e31ff354a6ac2f2173152bf2611a5908e98d8be014"
+    },
+    {
+      "app": "chat",
+      "source_index": 88656,
+      "session": "chat_88656",
+      "sha256": "735d341d590e9aff7f8c71076990525db42ae724b3b1bd73d89b97996dc49b88"
+    },
+    {
+      "app": "chat",
+      "source_index": 1878,
+      "session": "chat_1878",
+      "sha256": "e8b9ef441e969ce36528aceadbb29a75b08dc190429540f5d0e4058a0ab86b06"
+    },
+    {
+      "app": "chat",
+      "source_index": 6895,
+      "session": "chat_6895",
+      "sha256": "88ed47731773a086abc5eecc3f650a036390add4f9702220e75f944baef2b241"
+    },
+    {
+      "app": "chat",
+      "source_index": 52428,
+      "session": "chat_52428",
+      "sha256": "1a5f0e682190fd2242ae8cef7ad7bc230bcfdc2487f867708875693c20392f5f"
+    },
+    {
+      "app": "chat",
+      "source_index": 21382,
+      "session": "chat_21382",
+      "sha256": "2136e1cbe8a55d6c9ff44465e74521e21cc1c6e38f316c1933ff3564888fb982"
+    },
+    {
+      "app": "chat",
+      "source_index": 65208,
+      "session": "chat_65208",
+      "sha256": "039bc98c60c84f2eeeeeeb3d7517580a57feb8eaba8ca98441b3c9f73a9437bf"
+    },
+    {
+      "app": "chat",
+      "source_index": 39562,
+      "session": "chat_39562",
+      "sha256": "864f769c10834f536748ffb4f4d79240b81e9e1cfd1e0f3c2fb40801054909dd"
+    },
+    {
+      "app": "chat",
+      "source_index": 22833,
+      "session": "chat_22833",
+      "sha256": "70cea6990637da9628c471f239991cf42b3d1e7b3d50c5d2a3a10b144518efa5"
+    },
+    {
+      "app": "chat",
+      "source_index": 11923,
+      "session": "chat_11923",
+      "sha256": "9a56c9337ad91615f30d668e95a272adda258bbd18a7131a6ba096c905e1ed14"
+    },
+    {
+      "app": "chat",
+      "source_index": 28965,
+      "session": "chat_28965",
+      "sha256": "722437f72170e4612652f963895783f649e854deb0123cfd30f48531835ad6ae"
+    },
+    {
+      "app": "chat",
+      "source_index": 44456,
+      "session": "chat_44456",
+      "sha256": "653b05d1a225096841e41c0d8a547617aa28126b3c8d80d692a2c9db826ae0c4"
+    },
+    {
+      "app": "chat",
+      "source_index": 52302,
+      "session": "chat_52302",
+      "sha256": "6a036151d0bb7dd531a35a263a1986f774fa9dde68c8cdb25454a6b689f855da"
+    },
+    {
+      "app": "chat",
+      "source_index": 85227,
+      "session": "chat_85227",
+      "sha256": "dcae43bde95570ea04248188b7bba549bbc9fd47ea0409669806cbea6ac7aafa"
+    },
+    {
+      "app": "chat",
+      "source_index": 84606,
+      "session": "chat_84606",
+      "sha256": "d9dc0b8a889a616afdbf5d41a9c89f2124d4dc62773dc63425af95eb0906ffb6"
+    },
+    {
+      "app": "chat",
+      "source_index": 73380,
+      "session": "chat_73380",
+      "sha256": "7d764c55f49cdc12cfa9b5433010bed9bd4393cce90a5a29c86e2416f7a53a50"
+    },
+    {
+      "app": "chat",
+      "source_index": 42456,
+      "session": "chat_42456",
+      "sha256": "d9ea4d0a86974df12f9038e0406cbec588fcbb859107ab3a83e7770027acf2c2"
+    },
+    {
+      "app": "chat",
+      "source_index": 93887,
+      "session": "chat_93887",
+      "sha256": "594557877569709b33e37bdcfecec733260bcbf7ff03c05cff84cbf988246591"
+    },
+    {
+      "app": "chat",
+      "source_index": 68559,
+      "session": "chat_68559",
+      "sha256": "bc0610cb6d7e6347852a6def95db30b421a01a43a38944fa19b538570070a145"
+    },
+    {
+      "app": "chat",
+      "source_index": 18602,
+      "session": "chat_18602",
+      "sha256": "637aa53390ecda544489c93efa41d1b91b7e75593ef7517e60c19934a37c949d"
+    },
+    {
+      "app": "chat",
+      "source_index": 75445,
+      "session": "chat_75445",
+      "sha256": "2eed89e74f772b5862ae940bef70b7feadb486aa84df876093ebbafe87d0ae18"
+    },
+    {
+      "app": "chat",
+      "source_index": 36372,
+      "session": "chat_36372",
+      "sha256": "0c7590e32b0454a64f1252f8e786edb1c35ed244a94fa124f379ee0b3c4dbe82"
+    },
+    {
+      "app": "chat",
+      "source_index": 60076,
+      "session": "chat_60076",
+      "sha256": "9ef137b9a03c96fcb8be5f08be3263c1c03f483b912393690bf6bd41fa1f1876"
+    },
+    {
+      "app": "chat",
+      "source_index": 60413,
+      "session": "chat_60413",
+      "sha256": "46609ae31ccc92691bbcb9b9a6d42422e448806b4279c324a51b736653f9ad56"
+    },
+    {
+      "app": "chat",
+      "source_index": 21885,
+      "session": "chat_21885",
+      "sha256": "38ac5f489ab98e6b13ac20955334927bc558d3034fdee8cb45a47238d88de166"
+    },
+    {
+      "app": "chat",
+      "source_index": 67468,
+      "session": "chat_67468",
+      "sha256": "d842afe7dd07c138a9e25ce518509c2a655b58dbd73b2951c25ea9d4ed09dfe3"
+    },
+    {
+      "app": "chat",
+      "source_index": 10933,
+      "session": "chat_10933",
+      "sha256": "572fdbcfacb2cea7673170aba26adb48905b9a98d8bcd124b0d3b83f26ba1816"
+    },
+    {
+      "app": "chat",
+      "source_index": 72528,
+      "session": "chat_72528",
+      "sha256": "58d2d105204ad45610dafbbfed5185eec09a8eab2b36ca20d9d1a3521ada562c"
+    },
+    {
+      "app": "chat",
+      "source_index": 7791,
+      "session": "chat_7791",
+      "sha256": "bc4b9ebc78b54604e01533a6443424070442efdd39b7f178e96194e1f9fb89dd"
+    },
+    {
+      "app": "chat",
+      "source_index": 16939,
+      "session": "chat_16939",
+      "sha256": "34b5dfd66c380b42d547907b7eac50344443aed7e1644c0895a632381c9e5a1f"
+    },
+    {
+      "app": "chat",
+      "source_index": 49000,
+      "session": "chat_49000",
+      "sha256": "6919b4f01006ea5e8c66fb66cbbca4be2cb4c80bff6fdc99f1b2d6de49acde21"
+    },
+    {
+      "app": "chat",
+      "source_index": 38538,
+      "session": "chat_38538",
+      "sha256": "67bf83c21e7819c31b72347cb20be92bc5ac55c5f00665f9ef61c881b3b1b622"
+    },
+    {
+      "app": "chat",
+      "source_index": 44334,
+      "session": "chat_44334",
+      "sha256": "2d7bbb65caa1f32466c698a200b147e94fc6c634a1e41668c34720890d67c1b8"
+    },
+    {
+      "app": "chat",
+      "source_index": 92669,
+      "session": "chat_92669",
+      "sha256": "f07f683db875fd65a20474289a1c4290ad2f4764e0b9884cac37faa7b9cb4367"
+    },
+    {
+      "app": "chat",
+      "source_index": 68708,
+      "session": "chat_68708",
+      "sha256": "1a98b636a6d9e3810f1217b884259579086b1d39b11bd2d4aa5f03d5315add91"
+    },
+    {
+      "app": "chat",
+      "source_index": 82183,
+      "session": "chat_82183",
+      "sha256": "4b9eef7e9e984316fbf31ada9fe78707956d6b1e2a3bf05e3d1f4be31d9c30d1"
+    },
+    {
+      "app": "chat",
+      "source_index": 4943,
+      "session": "chat_4943",
+      "sha256": "64774451fb849b2125d13e4c2d47cadfea89ea654b6d062524116a3f6256b4de"
+    },
+    {
+      "app": "chat",
+      "source_index": 4494,
+      "session": "chat_4494",
+      "sha256": "915628b1ca7795e8bc16a1a60aca2631934287ec956b54c99db8dd893a17dc6e"
+    },
+    {
+      "app": "chat",
+      "source_index": 69610,
+      "session": "chat_69610",
+      "sha256": "b9c22956b49daa7269cf9543d0104c2bf0b358fa4705a999fd783663889a52e2"
+    },
+    {
+      "app": "chat",
+      "source_index": 94125,
+      "session": "chat_94125",
+      "sha256": "1f9e03064ed303c384be74030a0e09e585cd1fe404e9ae7816dc54f5a75f31af"
+    },
+    {
+      "app": "chat",
+      "source_index": 76408,
+      "session": "chat_76408",
+      "sha256": "6e560a831c74545b938263760ef0b44a34ffdddb239e6c3ef049033b6786cb06"
+    },
+    {
+      "app": "chat",
+      "source_index": 54437,
+      "session": "chat_54437",
+      "sha256": "6aa178660a0808a3c5344ca6b9a2349128c16fb11477d0fb526f6b75398054d3"
+    },
+    {
+      "app": "chat",
+      "source_index": 35247,
+      "session": "chat_35247",
+      "sha256": "d4bb8eeea15d8437f252432769d5436c71a98a4bb44d96980bd55e04d8caed21"
+    },
+    {
+      "app": "chat",
+      "source_index": 62472,
+      "session": "chat_62472",
+      "sha256": "cb3fed8e750e5a5d879f378ca7f9da444491707cbd0ba6bd7a00963773887e0e"
+    },
+    {
+      "app": "chat",
+      "source_index": 25237,
+      "session": "chat_25237",
+      "sha256": "b3e99ad7066946cf78c734e18e537cdb6210e030fd0ebda62e6bda476ab2d6cb"
+    },
+    {
+      "app": "chat",
+      "source_index": 58273,
+      "session": "chat_58273",
+      "sha256": "996575e909ed08cf6078a0358135c9fdcb19ba4ea4b8005b81682e9acdc87977"
+    },
+    {
+      "app": "chat",
+      "source_index": 30758,
+      "session": "chat_30758",
+      "sha256": "f3745b5e821753e683a31bc5cf42a279166c9b213adebdbc0849f9b4a8dacbec"
+    },
+    {
+      "app": "chat",
+      "source_index": 22126,
+      "session": "chat_22126",
+      "sha256": "ee943e3c3409ba09738f2aa9d0bbb24041ae2b49ddc3f3e89c51265691500c7e"
+    },
+    {
+      "app": "chat",
+      "source_index": 41619,
+      "session": "chat_41619",
+      "sha256": "09f2e53cc6708448aed679005b29577dc727c402e63b1f3abaf1a754c15fa4e6"
+    },
+    {
+      "app": "chat",
+      "source_index": 88270,
+      "session": "chat_88270",
+      "sha256": "fecb7f0c08efd26bf277f8efaa81db90980dd4d061ed9a82b1f1391a2be7efc4"
+    },
+    {
+      "app": "agent",
+      "source_index": 17984,
+      "session": "agent_17984",
+      "sha256": "7da86ac05192b52c7eed08dc7485ad7f0ca655cba7e2618856f22ee36b089e1d"
+    },
+    {
+      "app": "agent",
+      "source_index": 34285,
+      "session": "agent_34285",
+      "sha256": "8108c25ecbaa511c0b8cff343a0a44a8ca753d950f829e4a7e8ed9c0db38f1cb"
+    },
+    {
+      "app": "agent",
+      "source_index": 9493,
+      "session": "agent_9493",
+      "sha256": "8cbfb9ad641adbe4bc83f245133f81798628121b7c9c6b4a929f84e97121d552"
+    },
+    {
+      "app": "agent",
+      "source_index": 25790,
+      "session": "agent_25790",
+      "sha256": "04a3b3b581b99d661b8cad37e764cdbcc3642e29ffac53313d22653ee5cd5659"
+    },
+    {
+      "app": "agent",
+      "source_index": 23558,
+      "session": "agent_23558",
+      "sha256": "8eb5c599747938aac2cfabdb325ab794e1bcdc791f9d48308fe447113a95e0f6"
+    },
+    {
+      "app": "agent",
+      "source_index": 6196,
+      "session": "agent_6196",
+      "sha256": "e5c71c902af9dadfe6fb89c8500999169cc700b8d5a3013902707d14b1c13fcf"
+    },
+    {
+      "app": "agent",
+      "source_index": 16314,
+      "session": "agent_16314",
+      "sha256": "7067bea446e7acfa90339f07c0241adf019ce0c8b4cbd1dd8cf500c7ab7157df"
+    },
+    {
+      "app": "agent",
+      "source_index": 11752,
+      "session": "agent_11752",
+      "sha256": "a87c1c78935269616f96b0d6d45fbfbed51a6365f411883fb95ce64cdc6a6184"
+    },
+    {
+      "app": "agent",
+      "source_index": 17508,
+      "session": "agent_17508",
+      "sha256": "7816a5ee35dd41af68ebeffc7d27e0a04d68ba5797ad881d21ef2416e8952b4e"
+    },
+    {
+      "app": "agent",
+      "source_index": 26054,
+      "session": "agent_26054",
+      "sha256": "4e1b5dfa69a8b856d6dbd372fd5b121cb1e1b7f6269f065cf4e5c216244dd982"
+    },
+    {
+      "app": "agent",
+      "source_index": 10163,
+      "session": "agent_10163",
+      "sha256": "b0b4c41e7bf86b02989041cf6c525bfe7e031692982cdd1ab0cb984996a7903a"
+    },
+    {
+      "app": "agent",
+      "source_index": 16232,
+      "session": "agent_16232",
+      "sha256": "a698bcd4fabb092a7e04e3443d979b7ba9a56918d17cb9deab78f138137aef9c"
+    },
+    {
+      "app": "agent",
+      "source_index": 24206,
+      "session": "agent_24206",
+      "sha256": "bce72042948a033d838dc0434c960dd10e8ea89ab2b7c6f8688fdf543687243a"
+    },
+    {
+      "app": "agent",
+      "source_index": 47647,
+      "session": "agent_47647",
+      "sha256": "a98ab4c4dc491286b2502eff7fe96b5e7e26c6cefde1cf6830fea18fc57c48e9"
+    },
+    {
+      "app": "agent",
+      "source_index": 45316,
+      "session": "agent_45316",
+      "sha256": "0c38f8a72dc80fe834be8a584a8fc49c34ffe6685d2285a70147ab60e17f320a"
+    },
+    {
+      "app": "agent",
+      "source_index": 24176,
+      "session": "agent_24176",
+      "sha256": "31ec1e0c97d7905a01de0f46a10d3a680d2a1c909c4c2dc51ca21e2f33a54cad"
+    },
+    {
+      "app": "agent",
+      "source_index": 39049,
+      "session": "agent_39049",
+      "sha256": "f6f4ce1020884381939ecbb0264e81a805c3ca1f843b9b75d030b63c694bfd18"
+    },
+    {
+      "app": "agent",
+      "source_index": 21476,
+      "session": "agent_21476",
+      "sha256": "b3ca184d7d05996fd99ac6fe82e4b36d322ea8aaa58e615195c020dc165c6857"
+    },
+    {
+      "app": "agent",
+      "source_index": 44370,
+      "session": "agent_44370",
+      "sha256": "6bfadfc75c55818fd37b3c38873c8fe37cbceefed16b399e76a4bcce0c76d62a"
+    },
+    {
+      "app": "agent",
+      "source_index": 1430,
+      "session": "agent_1430",
+      "sha256": "6daa8779fee8166dbefa6d055dbf8a6904826e9ecf2a3584eabc99ed6b9ecc61"
+    },
+    {
+      "app": "agent",
+      "source_index": 40228,
+      "session": "agent_40228",
+      "sha256": "e23d8fcc2a4976c9fd75cb0865a9e943065682a56654b77e9619fbae877bef1c"
+    },
+    {
+      "app": "agent",
+      "source_index": 19044,
+      "session": "agent_19044",
+      "sha256": "a30eae0884aa3e93283707ff024ff84cba68a7fe3adb2b5ca7d124e160489633"
+    },
+    {
+      "app": "agent",
+      "source_index": 14280,
+      "session": "agent_14280",
+      "sha256": "cef257146c05ffa9c0409fb66f2e8f822bdf15540eaff9f5b9cfe16b10c98b74"
+    },
+    {
+      "app": "agent",
+      "source_index": 42097,
+      "session": "agent_42097",
+      "sha256": "40f23c40a90fb32665bc41934e3a5f0a0e0cedb4bd8c4eb4e5181fb2e089c81e"
+    },
+    {
+      "app": "agent",
+      "source_index": 19023,
+      "session": "agent_19023",
+      "sha256": "2461ad3eec583f269ecf15e27e9c4ea359b45b9de482d01a13971bef21f6aa5e"
+    },
+    {
+      "app": "agent",
+      "source_index": 29143,
+      "session": "agent_29143",
+      "sha256": "c2964d2f5ad55c9307ece528dfc7b3c0a023ab81040373017b19139affabb443"
+    },
+    {
+      "app": "agent",
+      "source_index": 36257,
+      "session": "agent_36257",
+      "sha256": "f106d055b45211360f0e0614049bbbf99bfa18f56df598a545f551e4a4eca0b7"
+    },
+    {
+      "app": "agent",
+      "source_index": 24554,
+      "session": "agent_24554",
+      "sha256": "a9de878f5e290d19e5305c9bd97fe35a27a3a669e5d312f3462b501b87b50143"
+    },
+    {
+      "app": "agent",
+      "source_index": 50470,
+      "session": "agent_50470",
+      "sha256": "83e903d9e7874063bb29f294057267e94c68e202a8ae7bb960560cc8d42b24ea"
+    },
+    {
+      "app": "agent",
+      "source_index": 1986,
+      "session": "agent_1986",
+      "sha256": "8031d0f6c0fdf1c9f53c74e11eac510c1a5fdd7edccb16b9b16a7fc5b506d1c5"
+    },
+    {
+      "app": "agent",
+      "source_index": 45728,
+      "session": "agent_45728",
+      "sha256": "93973e0b6ef1fb5a7de4ca48873c7cf3378a5ea0727fe91088a8b3d34b801446"
+    },
+    {
+      "app": "agent",
+      "source_index": 38198,
+      "session": "agent_38198",
+      "sha256": "5903fb64d9ebf2b3fd01523e8b2780731dec049f7dbc06bb6c1bd3425bc66809"
+    },
+    {
+      "app": "agent",
+      "source_index": 34624,
+      "session": "agent_34624",
+      "sha256": "df6e0743f8ae8de7814ee204a98221150634defb310425d00db589485143c390"
+    },
+    {
+      "app": "agent",
+      "source_index": 26239,
+      "session": "agent_26239",
+      "sha256": "3b228dfce3332c922d1f2f4a5f24a80160e93555a5e7dcbd9a7b316904330a87"
+    },
+    {
+      "app": "agent",
+      "source_index": 29039,
+      "session": "agent_29039",
+      "sha256": "d3dc44dc737dd0b3329f08b73549475519eabe28ba0882b1c4f813043beafd21"
+    },
+    {
+      "app": "agent",
+      "source_index": 49143,
+      "session": "agent_49143",
+      "sha256": "e26a6006e6a7c38b25c7bc22fb7a4d053d8e37f3a3a4dfbed7610e28b7daa6fc"
+    },
+    {
+      "app": "agent",
+      "source_index": 46537,
+      "session": "agent_46537",
+      "sha256": "5d36d1d41157a319f67712e0534f11c2f8d2eac4f3f09f919ae38b7f933e9095"
+    },
+    {
+      "app": "agent",
+      "source_index": 20646,
+      "session": "agent_20646",
+      "sha256": "1eb1c653911cc8c45bc73c72a5dd7ba2b9ec51d6185a91eb05ceaedbcfe22138"
+    },
+    {
+      "app": "agent",
+      "source_index": 27876,
+      "session": "agent_27876",
+      "sha256": "9ccd11bca5f7956b91f0453a900c128e9bf084af7a967885a0fcf2e2cf261fde"
+    },
+    {
+      "app": "agent",
+      "source_index": 3362,
+      "session": "agent_3362",
+      "sha256": "c5af7e31f32821c8f019c5ab0751a41c7001eafb21a2c14452132b9854dd9da4"
+    },
+    {
+      "app": "agent",
+      "source_index": 3934,
+      "session": "agent_3934",
+      "sha256": "0b1d03dfa099b152c0d4b7595694d80ee5682a9107ba4b187ffe6a5f9c3163b2"
+    },
+    {
+      "app": "agent",
+      "source_index": 33637,
+      "session": "agent_33637",
+      "sha256": "f4aeb58bcec364dbc70bfb45695c4ef90707109932cba9aa439de678f603a374"
+    },
+    {
+      "app": "agent",
+      "source_index": 19199,
+      "session": "agent_19199",
+      "sha256": "66311f7384651bd4e29423e105494a00567e95b49b706ce190b0d104d4abb286"
+    },
+    {
+      "app": "agent",
+      "source_index": 19719,
+      "session": "agent_19719",
+      "sha256": "aff446a441f452f50cc7bc5fb2913bc7240eb8f8aa4bf5aa579ff1078bb9a4a3"
+    },
+    {
+      "app": "agent",
+      "source_index": 47960,
+      "session": "agent_47960",
+      "sha256": "4e1f065fa27bcdd92e43899ecf58f3ad79d49dde782f630653102e4de7465481"
+    },
+    {
+      "app": "agent",
+      "source_index": 36260,
+      "session": "agent_36260",
+      "sha256": "db529dd42df5cb66ac0941779809fac1658a53233e7e8ed79af2f0a79cc34d23"
+    },
+    {
+      "app": "agent",
+      "source_index": 10684,
+      "session": "agent_10684",
+      "sha256": "23e6aacf1bc3a80551a4fe6a75eb217c00a10304f798b0e09defa98ee360a6ac"
+    },
+    {
+      "app": "agent",
+      "source_index": 37798,
+      "session": "agent_37798",
+      "sha256": "80dd368674c9d80822c84d6ebe133e9304d6c3562b27f2ee7fa080a31c1a1467"
+    },
+    {
+      "app": "agent",
+      "source_index": 45524,
+      "session": "agent_45524",
+      "sha256": "4f399b4eb931f80244f30ff193537cd76b84ebcc52f7ced9191a42378aa0ae5d"
+    },
+    {
+      "app": "agent",
+      "source_index": 22315,
+      "session": "agent_22315",
+      "sha256": "376c842e6a46ebd32e87b3b100283c14cc13c4e0ee532f6e919776617fde5a02"
+    },
+    {
+      "app": "agent",
+      "source_index": 41386,
+      "session": "agent_41386",
+      "sha256": "de6b9137256c80d37374c47759c6620022c2264866d7595abd8faa1a1e9e4874"
+    },
+    {
+      "app": "agent",
+      "source_index": 39223,
+      "session": "agent_39223",
+      "sha256": "af2756d24f455ce744ee17cd8970f5d438766e2333de4e3325832d0210fa2ef8"
+    },
+    {
+      "app": "agent",
+      "source_index": 33154,
+      "session": "agent_33154",
+      "sha256": "835aaba36350ac4f845bd1d22b8298a982d54ebbcbc542d8f4d994920f80dd49"
+    },
+    {
+      "app": "agent",
+      "source_index": 51261,
+      "session": "agent_51261",
+      "sha256": "22abba1d0ed56137c569e042bcc3617705a738f06bc70b1784cb722a666e52fa"
+    },
+    {
+      "app": "agent",
+      "source_index": 33757,
+      "session": "agent_33757",
+      "sha256": "0b4ce5e4e53a87aaf7aaba66f1fb56db851b8f700848a9906b6b73c15220a7d6"
+    },
+    {
+      "app": "agent",
+      "source_index": 19822,
+      "session": "agent_19822",
+      "sha256": "0eda5a500c28932443c44a1f96b161ed4ec4612e6ce7508a10c45fd409863652"
+    },
+    {
+      "app": "agent",
+      "source_index": 21371,
+      "session": "agent_21371",
+      "sha256": "94a5b339d6e0f588c0547ecf56c9768c47728f0fd161ba5492199ead6748c42b"
+    },
+    {
+      "app": "agent",
+      "source_index": 43626,
+      "session": "agent_43626",
+      "sha256": "31026b7f68bc13db08ca301f89faef76f9f527ec552d1cb92d9ef80a910a459b"
+    },
+    {
+      "app": "agent",
+      "source_index": 17956,
+      "session": "agent_17956",
+      "sha256": "d98f8946d3c790d80c04a951f6d5c8ac8eb442b4bf2b890aedf68577f77559de"
+    },
+    {
+      "app": "agent",
+      "source_index": 48793,
+      "session": "agent_48793",
+      "sha256": "f43e50832adaae8c3946cdc35e6bc7527243966945a7fbdfeb31e4d1dfc13416"
+    },
+    {
+      "app": "agent",
+      "source_index": 14115,
+      "session": "agent_14115",
+      "sha256": "6d1184c8660ce432459adf22210608a2458a58c7862c87c9363c5939c40d4d6d"
+    },
+    {
+      "app": "agent",
+      "source_index": 14125,
+      "session": "agent_14125",
+      "sha256": "462f9bdd45c25d36c8af80e440f66e74128f3c4f35b7e0681ed1f278314bdfb2"
+    },
+    {
+      "app": "agent",
+      "source_index": 43617,
+      "session": "agent_43617",
+      "sha256": "0f2f5c677f52f76b7b185f57ca094996dc506c5c2ecb410a7f4c6a9a0a630198"
+    },
+    {
+      "app": "agent",
+      "source_index": 43729,
+      "session": "agent_43729",
+      "sha256": "12f0ead4ef12ceb755103a9cb3e86f7adaed414d1ddc790bb829dc70927d83d4"
+    },
+    {
+      "app": "agent",
+      "source_index": 31730,
+      "session": "agent_31730",
+      "sha256": "9f7ca9798ed965881300bb74856ad9e95e6e9a5c4649784d110c7b7c64fff1a4"
+    },
+    {
+      "app": "agent",
+      "source_index": 27710,
+      "session": "agent_27710",
+      "sha256": "07cdfc70224be97d382528e921ae9b966fae513b3dc0d10fe17fed710bfda292"
+    },
+    {
+      "app": "agent",
+      "source_index": 40762,
+      "session": "agent_40762",
+      "sha256": "36f31aeec4e365a67ce8ac98ce85ca6ddc212d87c6f874ee78dcd0302522ea7a"
+    },
+    {
+      "app": "agent",
+      "source_index": 7534,
+      "session": "agent_7534",
+      "sha256": "09354304102ba231ba03feff03dbea55c7f584fb18de96837653e2fa0dc4a269"
+    },
+    {
+      "app": "agent",
+      "source_index": 41120,
+      "session": "agent_41120",
+      "sha256": "1d0b17bfb5f0e7c900a33b08eb77a31ebcaed453154ae6a5ebdfbfafe7de5814"
+    },
+    {
+      "app": "agent",
+      "source_index": 27330,
+      "session": "agent_27330",
+      "sha256": "9b957d0d79cb562f9629a61c1c1c48b81036e50d20f342178600673cd956667f"
+    },
+    {
+      "app": "agent",
+      "source_index": 14215,
+      "session": "agent_14215",
+      "sha256": "9dcbe5444a1de9cf708da88b98dc6e679f17a4fb98a67bd2099546c0c280bd37"
+    },
+    {
+      "app": "agent",
+      "source_index": 6931,
+      "session": "agent_6931",
+      "sha256": "338121aba4761787c4c13749f8d3cd9013af3ed961eaff24e53475ada3f4a27e"
+    },
+    {
+      "app": "agent",
+      "source_index": 8637,
+      "session": "agent_8637",
+      "sha256": "3211b4761fd17a4e00d7aa5280bfcd003540d344c5a948126ac994026bc06e38"
+    },
+    {
+      "app": "agent",
+      "source_index": 14488,
+      "session": "agent_14488",
+      "sha256": "ca6fbe87f740603d9a6d00d22e1c7ff19d243fa0c8313bb5c123bd4d407dd034"
+    },
+    {
+      "app": "agent",
+      "source_index": 14810,
+      "session": "agent_14810",
+      "sha256": "8c3c5c7ead327d0d878708b5061fc9aae538867886d8486a4a1ad090a7dbb747"
+    },
+    {
+      "app": "agent",
+      "source_index": 3813,
+      "session": "agent_3813",
+      "sha256": "ef3bf7b8e1a258d504812e70df2a83c0d4094b92e1c42e15c83f503241d03a10"
+    },
+    {
+      "app": "agent",
+      "source_index": 23972,
+      "session": "agent_23972",
+      "sha256": "57606a6b14f0ce5a2f7fff2c969b05fbbeb08210b37c63ac3b34aa5d8f78c9bd"
+    },
+    {
+      "app": "agent",
+      "source_index": 3321,
+      "session": "agent_3321",
+      "sha256": "d9cdd883e028a83fd0fcc3c239540af71e7e692cf59a1df09736610166f5e105"
+    },
+    {
+      "app": "agent",
+      "source_index": 9078,
+      "session": "agent_9078",
+      "sha256": "766c8ab1d0294481288de28c8b49a9c81b74aa1f1bfafaae348a3c4b18c6ba57"
+    },
+    {
+      "app": "agent",
+      "source_index": 39668,
+      "session": "agent_39668",
+      "sha256": "d006c743ba248c30140812b1fc6f46ab9c7916d03dfd6da2e5d9b37b8da7d4eb"
+    },
+    {
+      "app": "agent",
+      "source_index": 7690,
+      "session": "agent_7690",
+      "sha256": "146d9c1bf4c883831645aa370ffa72d66a168705902028c7a9e6d3135afda42b"
+    },
+    {
+      "app": "agent",
+      "source_index": 22066,
+      "session": "agent_22066",
+      "sha256": "23bed9ea0898b4a91992fb3d32195f341a0eed0b5e70d9630e43c4b42cd0025d"
+    },
+    {
+      "app": "agent",
+      "source_index": 43761,
+      "session": "agent_43761",
+      "sha256": "84703eb993658b5f9e657e6b69f3a83986c6a5cdb0e53bfeae0234912c0a4dc9"
+    },
+    {
+      "app": "agent",
+      "source_index": 46556,
+      "session": "agent_46556",
+      "sha256": "41ea5c20ebc0650f6e85ab07030649576192402f41b6c938f85e8dd4fc712c99"
+    },
+    {
+      "app": "agent",
+      "source_index": 33303,
+      "session": "agent_33303",
+      "sha256": "d8ccc086dc0f658cf59d3c442cc1dc4358b96287fb0be9eb9dc61e04b522f691"
+    },
+    {
+      "app": "agent",
+      "source_index": 11593,
+      "session": "agent_11593",
+      "sha256": "4ac2e6e37c3afe0672b91cf39d6ae136bbecea68a45d2d9f1f92d97494a06fae"
+    },
+    {
+      "app": "agent",
+      "source_index": 6781,
+      "session": "agent_6781",
+      "sha256": "11cc86f0a8a3acdde05eb6b0b591095ac7d00f855fcc67954ec2e9743fa959ec"
+    },
+    {
+      "app": "agent",
+      "source_index": 6747,
+      "session": "agent_6747",
+      "sha256": "5dc2f81e0c80a7f9012bc2973d1f8e426ebefb430a3d51067df0f7d55ee3f071"
+    },
+    {
+      "app": "agent",
+      "source_index": 45397,
+      "session": "agent_45397",
+      "sha256": "891a61ec17092dd046601be4b1d033d7f439ad96191ea111a4a75f75644dd4e4"
+    },
+    {
+      "app": "agent",
+      "source_index": 45518,
+      "session": "agent_45518",
+      "sha256": "f4b37758d5774b481f34a87ba2f825d8bea662c5d19d0509eaef9320ec3c968d"
+    },
+    {
+      "app": "agent",
+      "source_index": 47215,
+      "session": "agent_47215",
+      "sha256": "97048ea8cc190e9006cc1ae45b307d76b915c362636f9f25849a69ce3ace9184"
+    },
+    {
+      "app": "agent",
+      "source_index": 17133,
+      "session": "agent_17133",
+      "sha256": "ad44968c701f81f6a8143d7aac6be6acda09f7f56b6532b145a20c8683082b58"
+    },
+    {
+      "app": "agent",
+      "source_index": 40487,
+      "session": "agent_40487",
+      "sha256": "669d24ce14deeab18615834c94d63a7b9887a1a30826c64ba63d5f988a393e58"
+    },
+    {
+      "app": "agent",
+      "source_index": 23129,
+      "session": "agent_23129",
+      "sha256": "e7c5ebbcfac5d77f216aef8415b1de96b5f20f81b159ae8342ae0638130f8f25"
+    },
+    {
+      "app": "agent",
+      "source_index": 34962,
+      "session": "agent_34962",
+      "sha256": "b3eb2c66cb4b762e13efe391dc082418881419c53c692c96b17b125b910e9511"
+    },
+    {
+      "app": "agent",
+      "source_index": 1122,
+      "session": "agent_1122",
+      "sha256": "dd1e351aa40169118c417b28916d65cbdd52e4d2ad1c97c720ba3c367f6e4daf"
+    },
+    {
+      "app": "agent",
+      "source_index": 13709,
+      "session": "agent_13709",
+      "sha256": "2afaf89e7f795dc061ba914f95c992ed859814a477730e8a2c659f6d03d1b6c0"
+    },
+    {
+      "app": "agent",
+      "source_index": 41964,
+      "session": "agent_41964",
+      "sha256": "9d14a6268ff1ed57f0e4c138073760f270a706ea1e5403536ddaabed23c45233"
+    },
+    {
+      "app": "agent",
+      "source_index": 13273,
+      "session": "agent_13273",
+      "sha256": "a19ce79c852b15fdc4140768df482570ab3489b3609b76b689f79ff941e52d02"
+    },
+    {
+      "app": "agent",
+      "source_index": 10348,
+      "session": "agent_10348",
+      "sha256": "cd2ca63f1b10fe2a2ca05f52eee2bdcb82bd4f40e9a01ec7d0e95fce87262fc4"
+    },
+    {
+      "app": "agent",
+      "source_index": 37825,
+      "session": "agent_37825",
+      "sha256": "ef50f6860367587115b332f8d02cc185e663bcb3c981c3c4e531cc4c6aed4fb7"
+    },
+    {
+      "app": "agent",
+      "source_index": 16442,
+      "session": "agent_16442",
+      "sha256": "5e716fb79a15b20127b3e25221c4ad127afe3cc078d4ef627a79de5af03e666d"
+    },
+    {
+      "app": "agent",
+      "source_index": 48794,
+      "session": "agent_48794",
+      "sha256": "4a6a7412458d293989276c71c6e555917fc0c184d87ebe4171755282b36c317e"
+    },
+    {
+      "app": "agent",
+      "source_index": 26421,
+      "session": "agent_26421",
+      "sha256": "ca95d5e8a966ddfe942a423e4abcb3cc3615a156b288e73ee5aacccf4d921231"
+    },
+    {
+      "app": "agent",
+      "source_index": 32793,
+      "session": "agent_32793",
+      "sha256": "a520f09b01f91a508208a6d1739a46e5a19d03d92794fc5a7f614385e6f76c9e"
+    },
+    {
+      "app": "agent",
+      "source_index": 21943,
+      "session": "agent_21943",
+      "sha256": "845d3655fc3f2f54ed844b1cb129cf334801c6a63a7aa963939b219dab9693e1"
+    },
+    {
+      "app": "agent",
+      "source_index": 46324,
+      "session": "agent_46324",
+      "sha256": "777451ea7283682f4f521c8919c80f358f4453c99b9932ba0062d38d65d9de66"
+    },
+    {
+      "app": "agent",
+      "source_index": 26185,
+      "session": "agent_26185",
+      "sha256": "763f9276c17200a76055e9ae7bdb333806df343186b0a26aa13b72da91915308"
+    },
+    {
+      "app": "agent",
+      "source_index": 17422,
+      "session": "agent_17422",
+      "sha256": "227d3a6a2d97a104fde43d1c87dbf283286575740ec9586c47f687d137333fcd"
+    },
+    {
+      "app": "agent",
+      "source_index": 26193,
+      "session": "agent_26193",
+      "sha256": "b080d00a1a900b363e226230ce73a4c28cab7bb8c231dec5d074adb442071c7e"
+    },
+    {
+      "app": "agent",
+      "source_index": 49661,
+      "session": "agent_49661",
+      "sha256": "f877f29e334121c683f705c1f62769959250b91754f3fa4e1519b4a1bf20fd73"
+    },
+    {
+      "app": "agent",
+      "source_index": 9855,
+      "session": "agent_9855",
+      "sha256": "ea2b5cafdf498b493391c4c2c45a5efc9f7b0a9de3509cb43babf8e15208aee3"
+    },
+    {
+      "app": "agent",
+      "source_index": 4309,
+      "session": "agent_4309",
+      "sha256": "1bc7f43b8378ccf91b26b3bfa70209eb1b73159e72244a446c1da69c45b7430a"
+    },
+    {
+      "app": "agent",
+      "source_index": 5504,
+      "session": "agent_5504",
+      "sha256": "d79d3503d7e34584d4e8ed329bed8f9be82ede02eee0d7f62ddb969054e49d7d"
+    },
+    {
+      "app": "agent",
+      "source_index": 21818,
+      "session": "agent_21818",
+      "sha256": "9c1eb485a2cc88b48bdccc695540abbb7f11afbd85f715a3dd29c66d29fb6bca"
+    },
+    {
+      "app": "agent",
+      "source_index": 2672,
+      "session": "agent_2672",
+      "sha256": "d6506b99c90efea534cf4e5774c6046d0091636f17dd2ee02c8d1c9ae88bc5dd"
+    },
+    {
+      "app": "agent",
+      "source_index": 36522,
+      "session": "agent_36522",
+      "sha256": "48667c3ae01c4df842ba1f1275a71997c41611272733fe8abf880921d261c67f"
+    },
+    {
+      "app": "agent",
+      "source_index": 40940,
+      "session": "agent_40940",
+      "sha256": "f92dfff54c75ba4e9b0f114582d0a0f8fe7987104a0d5987a4ebc91814b72a1c"
+    },
+    {
+      "app": "agent",
+      "source_index": 6309,
+      "session": "agent_6309",
+      "sha256": "d754052482587df3c523b050172adc08207a85608a8e1b2120aa9943341963a3"
+    },
+    {
+      "app": "agent",
+      "source_index": 20972,
+      "session": "agent_20972",
+      "sha256": "a9e38d2ac5bc12f0bdace1b457fb5cdb6b06d2e872d607ea703ab372ad7ef899"
+    }
+  ],
+  "trace_sha256": "fc343eddd2b62c37a62a7419437a3397e4a3db5394d1e919ecc12755a9a2d9fe",
+  "stats": {
+    "chat": {
+      "requests": 600,
+      "prompt_mean": 714.4266666666666,
+      "output_mean": 101.33833333333334,
+      "max_total_tokens": 2277
+    },
+    "agent": {
+      "requests": 1200,
+      "prompt_mean": 1651.4708333333333,
+      "output_mean": 128.6175,
+      "max_total_tokens": 14242
+    }
+  },
+  "selection_pool_sha256": "2d334c5499a3a6dc9437e377139eb1e52e4656dfa1ea235d04e5189763a99afc",
+  "selection_pool_rejected": {
+    "chat": {
+      "invalid_roles": 3640,
+      "insufficient_turns_or_invalid_history": 6293,
+      "duplicate_session": 4
+    },
+    "agent": {
+      "insufficient_turns_or_invalid_history": 496,
+      "context_limit": 2
+    }
+  },
+  "subset_reason": "User requested approximately one hour total GPU time and no hard timeout. Fixed 60 Chat + 120 Agent sessions before policy comparison; preserve all 10 turns and profiled KV capacity."
+}

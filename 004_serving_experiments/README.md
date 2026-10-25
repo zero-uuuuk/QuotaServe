@@ -74,6 +74,8 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
 
 ### UniCache 및 ablation 추가 측정
 
+최종 결과와 해석은 [별도 평가 보고서](../docs/UNICACHE_ABLATION_EVALUATION.md)에 있다.
+
 기존 LRU·LFU·FIFO·전체 QuotaServe 결과를 재사용하고 다음 네 정책만 추가
 측정한다. 입력 1,800건, Chat 20초·Agent 1초, 모델 revision, KV 용량과
 동시 실행 한도 및 지표 정의는 기존 설정과 같다. 정책당 1회 실행하며
@@ -104,7 +106,8 @@ UniCache는 [공식 revision bc51340](https://github.com/xsyslab/UniCache/tree/b
 4.57.6을 고정하고, 기존 소스의 upstream 공통 조상 `4d51588`의 CUDA 13
 precompiled wheel을 사용한다. 설정 실패 시 로그는
 `/var/log/quotaserve-bootstrap.log`에 남는다. 3시간 후 자동 정지하므로
-중단되어도 결과를 회수할 수 있다. 회수 후 인스턴스를 종료한다.
+중단되어도 결과를 회수할 수 있다. 이번 실행에서는 결과 회수 후 사용자 요청으로
+자동 정지 예약을 취소하고 인스턴스를 실행 상태로 유지했다.
 
 Hugging Face 인증은 SSH로 별도 전달하고 user data나 저장소에 넣지 않는다.
 서버 준비가 끝나면 `/home/ubuntu/quotaserve-setup-ready`가 생성된다.
@@ -120,6 +123,16 @@ EC2의 `/home/ubuntu/QuotaServe`에서 실행한다.
          004_serving_experiments/results/gpu_quotaserve \
          004_serving_experiments/results/gpu_extensions \
   --output 004_serving_experiments/results/gpu_extensions_comparison.json
+../vllm/.venv/bin/python 004_serving_experiments/runner.py plot \
+  --runs 004_serving_experiments/results/gpu_baselines \
+         004_serving_experiments/results/gpu_quotaserve \
+         004_serving_experiments/results/gpu_extensions \
+  --policies lru unicache quotaserve --name gpu_unicache_comparison
+../vllm/.venv/bin/python 004_serving_experiments/runner.py plot \
+  --runs 004_serving_experiments/results/gpu_quotaserve \
+         004_serving_experiments/results/gpu_extensions \
+  --policies quotaserve quotaserve_active_only quotaserve_no_retired quotaserve_no_reuse \
+  --name gpu_quotaserve_ablation
 ```
 
 `prepare_gpu.py`는 A10G와 라이브러리 버전을 확인하고 모델 파일의 해시를

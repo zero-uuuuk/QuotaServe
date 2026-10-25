@@ -99,8 +99,29 @@ GPU 비교 그림(PNG·SVG)은 [`../docs/figures/`](../docs/figures/)에 저장�
 ../vllm/.venv/bin/python 004_serving_experiments/runner.py run \
   --output 004_serving_experiments/results/gpu_no_retired_ablation \
   --repeats 1 \
-  --policies quotaserve_no_retired quotaserve_no_retired_active_only quotaserve_no_retired_no_reuse
+  --policies quotaserve_no_retired_active_only quotaserve_no_retired_no_reuse
 ```
+
+기준 구성은 `gpu_extensions`에 보존된 `quotaserve_no_retired` 1회 측정값을 사용한다.
+새 기준 실행 없이 두 ablation만 측정하며, 집계할 때 `--baseline quotaserve_no_retired`를
+지정한다. 정책별 측정 횟수는 합산하거나 늘리지 않는다.
+
+```sh
+../vllm/.venv/bin/python 004_serving_experiments/runner.py analyze \
+  --runs 004_serving_experiments/results/gpu_extensions \
+         004_serving_experiments/results/gpu_no_retired_ablation \
+  --baseline quotaserve_no_retired \
+  --output 004_serving_experiments/results/gpu_no_retired_ablation_comparison.json
+.venv/bin/python 004_serving_experiments/runner.py plot \
+  --runs 004_serving_experiments/results/gpu_extensions \
+         004_serving_experiments/results/gpu_no_retired_ablation \
+  --baseline quotaserve_no_retired \
+  --policies quotaserve_no_retired quotaserve_no_retired_active_only quotaserve_no_retired_no_reuse \
+  --name gpu_no_retired_ablation
+```
+
+그림 생성에는 Matplotlib이 설치된 Python 환경을 사용한다. 현재 기준의 결과와
+해석은 [두 ablation 평가](../docs/NO_RETIRED_ABLATION_EVALUATION.md)에 정리한다.
 UniCache는 [공식 revision bc51340](https://github.com/xsyslab/UniCache/tree/bc51340e3d8a623ecdfc6372ed8b64ec978f1b15)을
 기준으로 하며, 단일 턴이나 OPT를 평가하는 실험은 아니다.
 

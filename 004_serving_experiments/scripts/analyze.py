@@ -132,7 +132,7 @@ def analyze(folder):
     )
 
 
-def analyze_many(folders):
+def analyze_many(folders, baseline=None):
     """Pool validated runs with identical inputs and resources, retaining run counts."""
     assert folders and len({f.resolve() for f in folders}) == len(folders)
     analyses = [analyze(f) for f in folders]
@@ -157,7 +157,8 @@ def analyze_many(folders):
             runs.append(dict(folder=folder.name, **run))
         overlaps.extend(dict(folder=folder.name, **o) for o in analysis["overlap"])
     policies = list(records)
-    baseline = "lru" if "lru" in policies else policies[0]
+    baseline = baseline or ("lru" if "lru" in policies else policies[0])
+    assert baseline in policies, f"Unknown baseline: {baseline}"
 
     def key(row):
         return row["app"], row["session"], row["turn"]
@@ -207,6 +208,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, nargs="+", default=DEFAULT_RUNS)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--baseline", help="Measured policy used as the reference")
     args = parser.parse_args()
     if args.output and any(
         args.output.resolve().is_relative_to(f.resolve()) for f in args.runs
@@ -214,7 +216,7 @@ if __name__ == "__main__":
         parser.error(
             "Write recomputed analysis outside the original measurement directory."
         )
-    result = analyze_many(args.runs)
+    result = analyze_many(args.runs, args.baseline)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n")

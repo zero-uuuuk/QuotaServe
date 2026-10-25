@@ -1,0 +1,91 @@
+{
+  "repeat": 0,
+  "policy": "quotaserve_no_retired_active_only",
+  "elapsed_s": 445.3110677270006,
+  "summary": {
+    "all": {
+      "requests": 1800,
+      "cache_hit_rate": 0.6477275131605641,
+      "ttft_ms_mean": 418.62088922223444,
+      "ttft_ms_p50": 236.8997280000258,
+      "ttft_ms_p95": 1510.216145999948
+    },
+    "chat": {
+      "requests": 600,
+      "cache_hit_rate": 0.16822813631443395,
+      "ttft_ms_mean": 554.0595979116628,
+      "ttft_ms_p50": 292.56046099999367,
+      "ttft_ms_p95": 2250.3981289992225
+    },
+    "agent": {
+      "requests": 1200,
+      "cache_hit_rate": 0.7514432841431754,
+      "ttft_ms_mean": 350.9015348775203,
+      "ttft_ms_p50": 205.5164319999676,
+      "ttft_ms_p95": 1003.6145659996691
+    }
+  },
+  "observed": {
+    "max_server_running": 64.0,
+    "max_server_waiting": 12.0,
+    "max_active_kv_fraction": 0.9998661670235546,
+    "sampled_mean_server_running": 31.61904761904762,
+    "apps": {
+      "chat": {
+        "max_thinking_sessions": 48,
+        "max_thinking_footprint_blocks_upper_bound": 2744
+      },
+      "agent": {
+        "max_thinking_sessions": 13,
+        "max_thinking_footprint_blocks_upper_bound": 1612
+      }
+    },
+    "metric_samples": 441
+  },
+  "evictions": {
+    "quotaserve_reuse": 33120,
+    "quotaserve_no_retired_active_only": 0,
+    "lru": 0,
+    "quotaserve_pressure": 1360,
+    "quotaserve": 23764
+  },
+  "command": [
+    "/home/ubuntu/vllm/.venv/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "/home/ubuntu/.models/Llama-3.2-3B-Instruct",
+    "--served-model-name",
+    "quotaserve",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8146",
+    "--max-num-seqs",
+    "64",
+    "--dtype",
+    "bfloat16",
+    "--kv-cache-memory-bytes",
+    "13713014784",
+    "--max-model-len",
+    "16384",
+    "--block-size",
+    "16",
+    "--max-num-batched-tokens",
+    "4096",
+    "--enable-prefix-caching",
+    "--enable-prompt-tokens-details",
+    "--no-enable-log-requests"
+  ],
+  "max_logged_session_counts": {
+    "chat": 60,
+    "agent": 58
+  },
+  "final_quota_log_lines": [
+    "(EngineCore pid=19462) INFO 10-25 11:24:22 [quota_serve.py:274] QuotaServe session-demand quotas: demand={'chat': 110.39282100569027, 'agent': 763.425100458793} scores={'chat': 105, 'agent': 343} mean_gap_s={'agent': 1.0325765434403948, 'chat': 20.02613545003005} gap_variance_s2={'agent': 0.001177268859347259, 'chat': 0.0010507293571270621} idle_window_s={'chat': 60.07840635009015, 'agent': 5.0} sessions={'chat': 26, 'agent': 1} blocks={'chat': 105, 'agent': 343}",
+    "(EngineCore pid=19462) INFO 10-25 11:24:22 [quota_serve.py:274] QuotaServe session-demand quotas: demand={'chat': 110.39282100569027, 'agent': 763.425100458793} scores={'chat': 111, 'agent': 343} mean_gap_s={'agent': 1.0325765434403948, 'chat': 20.02613545003005} gap_variance_s2={'agent': 0.001177268859347259, 'chat': 0.0010507293571270621} idle_window_s={'chat': 60.07840635009015, 'agent': 5.0} sessions={'chat': 26, 'agent': 1} blocks={'chat': 111, 'agent': 343}",
+    "(EngineCore pid=19462) INFO 10-25 11:24:22 [quota_serve.py:274] QuotaServe session-demand quotas: demand={'chat': 109.31425680455222, 'agent': 763.425100458793} scores={'chat': 110, 'agent': 343} mean_gap_s={'agent': 1.0325765434403948, 'chat': 20.02613545003005} gap_variance_s2={'agent': 0.001177268859347259, 'chat': 0.0010507293571270621} idle_window_s={'chat': 60.07840635009015, 'agent': 5.0} sessions={'chat': 26, 'agent': 1} blocks={'chat': 110, 'agent': 343}",
+    "(EngineCore pid=19462) INFO 10-25 11:24:30 [quota_serve.py:274] QuotaServe session-demand quotas: demand={'chat': 109.31425680455222, 'agent': 763.425100458793} scores={'chat': 110, 'agent': 764} mean_gap_s={'agent': 1.0325765434403948, 'chat': 20.02613545003005} gap_variance_s2={'agent': 0.001177268859347259, 'chat': 0.0010507293571270621} idle_window_s={'chat': 60.07840635009015, 'agent': 5.0} sessions={'chat': 22, 'agent': 1} blocks={'chat': 110, 'agent': 764}",
+    "(EngineCore pid=19462) INFO 10-25 11:24:30 [quota_serve.py:274] QuotaServe session-demand quotas: demand={'chat': 109.31425680455222, 'agent': 725.3400803670345} scores={'chat': 110, 'agent': 726} mean_gap_s={'agent': 1.0325765434403948, 'chat': 20.02613545003005} gap_variance_s2={'agent': 0.001177268859347259, 'chat': 0.0010507293571270621} idle_window_s={'chat': 60.07840635009015, 'agent': 5.0} sessions={'chat': 22, 'agent': 1} blocks={'chat': 110, 'agent': 726}"
+  ]
+}

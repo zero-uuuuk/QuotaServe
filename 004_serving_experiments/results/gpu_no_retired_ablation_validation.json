@@ -1,0 +1,24 @@
+{
+  "status": "complete",
+  "policies": [
+    "quotaserve_no_retired",
+    "quotaserve_no_retired_active_only",
+    "quotaserve_no_retired_no_reuse"
+  ],
+  "new_requests": 3600,
+  "retained_reference_requests": 1800,
+  "retained_reference": "gpu_extensions/r0_quotaserve_no_retired",
+  "reference_remeasured": false,
+  "cancelled_reference_excluded": true,
+  "source_files_verified": 15,
+  "model_files_verified": 8,
+  "all_retired_paths_zero": true,
+  "no_reuse_guard_path_zero": true,
+  "gpu_policy_tests_passed": 68,
+  "harness_tests_passed": 10,
+  "archive_sha256": "517e7374e29d5c937f4f86ac400c7bb16c41e8ebebf00487fb603b71bd73b14a",
+  "analysis_source_sha256": {
+    "analyze.py": "2a277cd3e608ee72957844d272a8b9beb7bc16fccf6d7c5bc0747dea85197f47",
+    "plot.py": "da78ebfae0c3c78d5e140939bb039f7c94e7c383c703e14484e4df2d6df4c5ec"
+  }
+}

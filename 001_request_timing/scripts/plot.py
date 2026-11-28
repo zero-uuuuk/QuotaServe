@@ -51,7 +51,7 @@ ax.legend(handles=[
            linestyle="none", label="90th percentile"),
 ], loc="upper left", ncol=2, frameon=False, fontsize=11)
 fig.tight_layout()
-output = ROOT.parent / "docs" / "figures" / "002_waiting_time"
+output = ROOT.parent / "docs/02_undergraduate/figures/002_waiting_time"
 for ext in ("png", "svg"):
     fig.savefig(output.with_suffix(f".{ext}"), dpi=240, bbox_inches="tight")
 plt.close(fig)

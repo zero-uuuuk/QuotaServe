@@ -20,30 +20,34 @@ Chat과 Agent가 하나의 LLM 서빙 인스턴스에서 KV 캐시를 공유할 
 
 ## 디렉토리
 
-번호는 논문에서 근거를 제시하는 순서를 따른다. Figure 번호와는 별개이다.
-
 ```text
 QuotaServe/
 ├── README.md                         # 프로젝트와 실행 구조 안내
 ├── requirements.txt                  # 데이터 분석·그림 생성 의존성
-├── 001_request_timing/               # Chat 대기·Agent 도구 실행 시간 → Figure 2
-├── 002_workload_characteristics/     # 입력 길이·접두부 재사용 특성 → Figure 3
-├── 003_instance_sharing/             # 캐시 재사용·부하 분산 시뮬레이션 → Figure 4
-├── 004_serving_experiments/          # 다중 세션 GPU 실행과 네 회수 정책 비교
+├── 001_request_timing/               # Chat 대기·Agent 도구 실행 시간
+├── 002_serving_experiments/          # 다중 세션 GPU 실험 코드와 원자료
+├── 003_baseline_comparison/         # LRU·LFU·FIFO·UniCache 정책 비교
+├── 004_ablation_study/              # QuotaServe 구성 요소 제거 실험
 └── docs/
-    ├── QUOTASERVE_PAPER.md            # 논문 본문과 참고 문헌
-    ├── figures/                      # 논문의 최종 PNG·SVG
-    └── figure_sources/               # 캐시 간섭·QuotaServe 구조 개념도 소스
+    ├── 01_ksc/                       # KSC 학회 최종 제출본과 그림
+    └── 02_undergraduate/             # 학부 발표회 포스터용 그림과 이전 원고
 ```
 
-각 `00N` 디렉토리는 `runner.py`를 실행 진입점으로 사용하며, 연결된 실행 코드는 `scripts/`에 모은다. 데이터·설정·결과는 각 디렉토리에서 별도로 관리한다. 파일별 역할과 실행 방법은 아래 README에 정리되어 있다.
+`001`과 `002`는 `runner.py`로 실행하며, 연결된 코드는 각 디렉토리의 `scripts/`에 있다. `003`과 `004`에서는 각각 비교군과 Ablation 결과를 재집계한다. 두 평가 모두 `002`의 GPU 실험 원자료를 사용한다.
 
 - [001: 대기 시간 분석](001_request_timing/README.md)
-- [002: 워크로드 특성 분석](002_workload_characteristics/README.md)
-- [003: 인스턴스 공유 분석](003_instance_sharing/README.md)
-- [004: 서빙 실험](004_serving_experiments/README.md)
+- [002: 서빙 실험](002_serving_experiments/README.md)
+- [003: 비교군 평가](003_baseline_comparison/README.md)
+- [004: Ablation Study](004_ablation_study/README.md)
 
-`docs/figures/`에는 논문에 사용하는 최종 PNG·SVG를 둔다. 데이터 분석 및 결과 그림을 생성하는 코드는 각 분석·실험 디렉토리에 둔다. 개념도 소스는 `docs/figure_sources/`에 둔다.
+## 제출 및 발표 자료
+
+두 자료 폴더는 원고를 `paper/`, 그림을 `figures/`, 포스터를 `poster/`에 둔다.
+
+1. **KSC 학회 제출용** · [최종 제출본 PDF](docs/01_ksc/paper/KSC2026_246_장영욱_정유진_출판용.pdf) · [최종 제출본 Markdown](docs/01_ksc/paper/KSC2026_246_장영욱_정유진_출판용.md)
+2. **학부 논문 발표회용** · [포스터용 그림](docs/02_undergraduate/figures/) · [이전 상세 원고](docs/02_undergraduate/paper/QUOTASERVE_PAPER.md)
+
+포스터의 설계와 평가 수치는 KSC 최종 제출본을 기준으로 한다. 포스터용 그림에는 캐시 간섭 예시, 대기 시간 배경 자료, KSC 구성의 개요와 ablation 결과가 있다.
 
 ## 공통 실행 방식
 
@@ -52,22 +56,18 @@ QuotaServe/
 ```sh
 .venv/bin/python 001_request_timing/runner.py --help
 .venv/bin/python 001_request_timing/runner.py plot
-.venv/bin/python 002_workload_characteristics/runner.py benchmark --workload chat
-.venv/bin/python 003_instance_sharing/runner.py simulate
-../vllm/.venv/bin/python 004_serving_experiments/runner.py analyze
+.venv/bin/python 002_serving_experiments/runner.py test
 ```
 
-`benchmark`는 설정된 vLLM 서버가 필요하다. `004`의 새 서빙 실험은 `runner.py run --output <새 결과 경로>`로 실행한다.
+`002`의 새 서빙 실험은 `runner.py run --output <새 결과 경로>`로 실행한다.
 
 ## GPU 실험
 
-[GPU 비교 결과](004_serving_experiments/results/gpu_comparison.md)는 A10G에서 Llama-3.2-3B-Instruct를 서빙하며 Chat 60세션과 Agent 120세션을 세션당 10턴씩 재생한 결과다. 동시 실행 한도는 64개이고 응답 완료 후 Chat은 20초, Agent는 1초를 기다린다. LRU·LFU·FIFO·최종 QuotaServe를 각 1회 측정했다.
+[KSC 최종 평가](docs/01_ksc/paper/KSC2026_246_장영욱_정유진_출판용.md#4-평가)는 A10G에서 Llama-3.2-3B-Instruct를 서빙하며 Chat 60세션과 Agent 120세션을 세션당 10턴씩 재생한 결과다. 동시 실행 한도는 64개이고 응답 완료 후 Chat은 20초, Agent는 1초를 기다린다. LRU·LFU·FIFO·UniCache·QuotaServe를 각 1회 측정했다.
 
-- 동일한 입력·KV 용량으로 측정한 기준 정책과 최종 QuotaServe의 요청 원자료, 서버 로그, 실행 명세와 소스 파일 해시를 보존한다.
-- 전체 평균 TTFT는 LRU 424.64ms에서 QuotaServe 413.73ms로, 캐시 적중률은 64.638%에서 66.098%로 변했다. 앱별 결과는 결과 요약에 명시한다.
-- 실행·입력 준비·재집계 방법은 [실험 README](004_serving_experiments/README.md)를 따른다.
-- [UniCache 비교 및 세 가지 ablation 추가 평가](docs/UNICACHE_ABLATION_EVALUATION.md)는 기존 기준 결과를 재사용한 서울 온디맨드 g5.xlarge의 추가 측정이다. 결과·그림·한계는 별도 보고서에 정리했다.
-- [현재 QuotaServe 기준의 두 ablation](docs/NO_RETIRED_ABLATION_EVALUATION.md)은 우선 회수가 없는 기존 기준값과, 여기서 유휴 수요 또는 요청 간격 guard만 제외한 두 새 측정값을 비교한다.
+- 동일한 입력·KV 용량으로 측정한 정책별 요청 원자료, 서버 로그, 실행 명세와 소스 파일 해시를 보존한다.
+- 전체 평균 TTFT는 LRU 424.64 ms에서 QuotaServe 402.35 ms로, 캐시 적중률은 64.638%에서 66.519%로 변했다.
+- 새 GPU 측정과 입력 준비는 [002 서빙 실험](002_serving_experiments/README.md), 저장된 결과의 재집계는 [003 비교군 평가](003_baseline_comparison/README.md#재집계)와 [004 Ablation Study](004_ablation_study/README.md#재집계)에 정리했다.
 
 ## 저장소와 환경
 

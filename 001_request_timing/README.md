@@ -58,4 +58,4 @@ curl -fL https://github.com/HPMLL/BurstGPT/releases/download/v2.0/BurstGPT_3.csv
 
 `analyze`는 Chat의 대기 시간을 집계하며, 이 디렉토리에 `gap_cdf.csv`, `daily_summary.csv`, `burstgpt_gap_cdf.{png,svg}`도 생성한다.
 
-`plot`은 저장된 Chat 집계값과 출처가 명시된 Agent 수치를 읽어 Figure 2를 생성한다. 출력 파일은 `figure_values.json`과 `docs/figures/002_waiting_time.{png,svg}`다.
+`plot`은 저장된 Chat 집계값과 출처가 명시된 Agent 수치를 읽어 Figure 2를 생성한다. 출력 파일은 `figure_values.json`과 `docs/02_undergraduate/figures/002_waiting_time.{png,svg}`다.

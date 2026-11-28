@@ -1,0 +1,5 @@
+{"policy": "lru", "repeat": 0, "elapsed_s": 444.464962649, "evictions": {"lru": 58385}, "block_size": 16, "engine_revision": "84ffd71d330438b587b0dc8a56d83ac88969f87f"}
+{"policy": "lfu", "repeat": 0, "elapsed_s": 520.0852083950003, "evictions": {"lru": 0, "lfu": 104598}, "block_size": 16, "engine_revision": "84ffd71d330438b587b0dc8a56d83ac88969f87f"}
+{"policy": "fifo", "repeat": 0, "elapsed_s": 505.0029394580001, "evictions": {"lru": 0, "fifo": 94792}, "block_size": 16, "engine_revision": "84ffd71d330438b587b0dc8a56d83ac88969f87f"}
+{"policy": "unicache", "repeat": 0, "elapsed_s": 448.5254595649999, "evictions": {"lru": 0, "unicache": 60690}, "block_size": 16, "engine_revision": "1fc61b39a8f589b107a40d58f52f802c6c00af1e"}
+{"policy": "quotaserve", "repeat": 0, "elapsed_s": 440.23839222200013, "evictions": {"quotaserve_reuse": 24867, "lru": 0, "quotaserve_pressure": 6203, "quotaserve": 24483}, "block_size": 16, "engine_revision": "1fc61b39a8f589b107a40d58f52f802c6c00af1e"}

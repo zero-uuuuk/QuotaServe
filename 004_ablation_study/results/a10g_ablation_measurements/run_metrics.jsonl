@@ -1,0 +1,2 @@
+{"policy": "quotaserve_active_only", "repeat": 0, "elapsed_s": 445.3110677270006, "evictions": {"quotaserve_reuse": 33120, "lru": 0, "quotaserve_pressure": 1360, "quotaserve": 23764}, "block_size": 16, "engine_revision": "d9c9edd1438f9af0a82c693ec07ceb1cb69604e0"}
+{"policy": "quotaserve_no_reuse", "repeat": 0, "elapsed_s": 472.53995965300055, "evictions": {"lru": 0, "quotaserve_pressure": 17497, "quotaserve": 57822}, "block_size": 16, "engine_revision": "d9c9edd1438f9af0a82c693ec07ceb1cb69604e0"}

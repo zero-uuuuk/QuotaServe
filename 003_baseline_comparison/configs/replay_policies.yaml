@@ -1,0 +1,2 @@
+policies: [lru, lfu, fifo, unicache, quotaserve]
+repeats: 1

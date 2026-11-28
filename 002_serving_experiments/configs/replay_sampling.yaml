@@ -1,0 +1,14 @@
+chat:
+  repo: anon8231489123/ShareGPT_Vicuna_unfiltered
+  file: ShareGPT_V3_unfiltered_cleaned_split.json
+  revision: 192ab2185289094fc556ec8ce5ce1e8e587154ca
+  sessions: 60
+agent:
+  repo: yoonholee/terminalbench-trajectories
+  revision: 04e8940f5b6736a7ce8d22224fe2f2af74163ed2
+  sessions: 120
+turns: 10
+max_model_len: 16384
+session_rate: 1.0
+seed: 20261004
+replay_input_sha256: fc343eddd2b62c37a62a7419437a3397e4a3db5394d1e919ecc12755a9a2d9fe

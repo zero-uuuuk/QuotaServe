@@ -58,7 +58,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 ## 제출 및 발표 자료
 
 - [KSC 논문 PDF](docs/01_ksc/paper/KSC2026_246_장영욱_정유진_출판용.pdf) · [KSC 논문 Markdown](docs/01_ksc/paper/KSC2026_246_장영욱_정유진_출판용.md)
-- [학부 발표회 그림](docs/02_undergraduate/figures/) · [학부 논문 원고](docs/02_undergraduate/paper/QUOTASERVE_PAPER.md)
+- [학부 포스터 PDF](docs/02_undergraduate/poster/QUOTASERVE_POSTER.pdf) · [PNG 미리보기](docs/02_undergraduate/poster/QUOTASERVE_POSTER.png) · [학부 논문 원고](docs/02_undergraduate/paper/QUOTASERVE_PAPER.md)
 
 ## 저자
 

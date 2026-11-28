@@ -1,0 +1,2 @@
+policies: [quotaserve, quotaserve_active_only, quotaserve_no_reuse]
+repeats: 1

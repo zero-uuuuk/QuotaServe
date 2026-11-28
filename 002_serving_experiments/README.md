@@ -1,141 +1,63 @@
-# 002. GPU 서빙 실험
+# 002. 공용 vLLM 재생 도구
 
-ShareGPT 대화와 Terminal-Bench 작업 이력을 여러 세션으로 재생하여 LRU·LFU·FIFO·UniCache·QuotaServe를 비교하고 QuotaServe의 구성 요소별 영향을 확인한다. 요청별 TTFT와 접두부 캐시 적중률, 세션 중첩, 블록 회수량을 수집한다. 정책 구현은 형제 저장소 `vllm/`에 둔다.
+003의 정책 비교와 004의 Ablation은 002의 코드로 같은 세션을 재생한다. 세션은 병렬로 실행한다. 한 세션에서는 직전 응답이 끝난 뒤 Chat은 20초, Agent는 1초를 기다렸다가 다음 요청을 보낸다. 다음 턴의 입력은 원본 대화·작업 이력으로 구성한다. 모든 정책에 같은 세션 시작 시각, 입력 토큰, 출력 길이를 적용한다.
 
-## 파일 구조
-
-```text
-002_serving_experiments/
-├── README.md                         # GPU 조건과 공용 실행 방법
-├── runner.py                         # 모든 작업의 실행 진입점
-├── configs/
-│   └── gpu_quotaserve.json           # 모델, KV 용량, 동시 실행 한도
-├── scripts/
-│   ├── prepare_sessions.py           # 원본 데이터 선택·토큰화·세션 도착 시각 생성
-│   ├── workload_dataset.py          # ShareGPT·Terminal-Bench 세션 정규화
-│   ├── run.py                        # 정책별 서버 실행과 측정 명세 저장
-│   ├── server.py                     # 서버 시작·예열·캐시 초기화·종료
-│   ├── replay.py                     # 세션 간 병렬 전송과 세션 내 순차 전송
-│   ├── client.py                     # 스트리밍 TTFT, 토큰 수와 정책 비교
-│   ├── metrics.py                    # 서버 지표와 회수량 수집
-│   ├── overlap.py                    # 실행·대기·think time 중인 세션 수 집계
-│   ├── analyze.py                    # 입력·측정값 검증과 결과 재집계
-│   └── plot.py                       # GPU 결과 그림 생성
-├── tests/
-│   ├── test_analysis.py              # 결과 통합과 자원 조건 검사
-│   ├── test_client.py                # 스트리밍 응답과 TTFT 측정 검사
-│   ├── test_comparison.py            # 정책별 비교 지표 검사
-│   ├── test_prepare_sessions.py      # 세션 도착 시각과 원본 문맥 검사
-│   └── test_server.py                # 서버 설정·예열·초기화 검사
-├── workloads/
-│   ├── gpu_180sessions_10turns.json   # 측정한 180세션·1,800요청
-│   ├── *.selection.json              # 원본 데이터 버전, 선택·도착 조건
-│   └── SHA256SUMS.json               # 고정 입력 해시
-└── results/
-    ├── gpu_baselines/                # LRU·LFU·FIFO 원자료
-    ├── gpu_extensions/               # UniCache·KSC QuotaServe 원자료
-    ├── gpu_no_retired_ablation/      # KSC ablation 두 구성의 원자료
-    └── *_setup/                      # GPU·모델·패키지 검증과 실행 이력
-```
-
-각 측정 결과 폴더에는 `manifest.json`, 고정 입력 `trace.json`, 선택 명세 `trace_selection.json`, 해시 목록 `SHA256SUMS.json`이 있다. `rN_<policy>/`에는 요청별 `requests.jsonl`, 서버 지표, 로그와 `summary.json`을 저장한다. 실행은 `scripts/`와 형제 `vllm/` 저장소를 사용한다. 측정 당시 소스의 파일 해시는 명세에 기록하며, 코드 사본은 저장하지 않는다.
-
-새 측정의 `policy_settings`는 시작한 vLLM의 `GET /kv_cache_policy` 응답을 기록한다.
-조회에는 dev mode가 필요하다. 예열 전에 실제 정책 이름과 prefix caching을 확인하고, 같은 정책을 반복할 때 설정이 달라지면 재생을 중단한다.
-
-QuotaServe 값을 바꾸려면 `--config`로 전달하는 JSON의 최상위에 `quotaserve` 객체를 추가한다.
-아래는 기존 설정 파일에 추가할 항목이다.
-
-```json
-{
-  "quotaserve": {
-    "ewma_alpha": 0.35,
-    "min_idle_timeout_s": 8
-  }
-}
-```
-
-엔진은 생략한 값에 기본값을 사용한다. `session_idle_prior_s`를 생략하면 기존
-`QUOTASERVE_SESSION_IDLE_TTL_S` 설정을 적용한다. 지정한 값과 엔진 응답이 다르면 예열 전에 실행을 중단한다.
-
-## 측정 조건
-
-| 항목 | 설정 |
+| 파일 | 역할 |
 | --- | --- |
-| 하드웨어 | AWS g5.xlarge, NVIDIA A10G 24 GB 1장, Ubuntu |
-| 모델 | Llama-3.2-3B-Instruct, BF16 |
-| 모델 버전 | `0cb88a4f764b7a12671c53f0838cd831a0843b95` |
-| KV 메모리 | 13,713,014,784 bytes; 사용 가능 7,472블록 × 16토큰 = 119,552토큰 |
-| 서버 한도 | 실행 요청 64개, 배치 토큰 4,096개, 요청 문맥 16,384토큰 |
-| 워크로드 | Chat 60세션·600요청, Agent 120세션·1,200요청 |
-| 세션 도착 | 평균 초당 1세션의 지수분포 간격을 고정 입력에 기록 |
-| 세션 내 요청 | 직전 응답 완료 후 Chat 20초·Agent 1초 대기 |
-| 입력·출력 | 원본 대화·작업 이력; 원본 응답의 토큰 수만큼 생성 |
-| 측정 횟수 | LRU·LFU·FIFO·UniCache·QuotaServe 및 Ablation 두 구성 각 1회 |
+| [a10g_vllm.yaml](configs/a10g_vllm.yaml) | NVIDIA A10G용 vLLM 실행 옵션, QuotaServe 파라미터, 모델 리비전과 파일 해시 |
+| [replay_sampling.yaml](configs/replay_sampling.yaml) | ShareGPT·Terminal-Bench 데이터셋 리비전, 표본 크기, 세션 도착률, 시드, 기본 재생 입력의 SHA-256 |
+| [sharegpt_terminalbench_replay.json](workloads/sharegpt_terminalbench_replay.json) | 실제로 재생하는 요청 1,800개. Chat 60세션과 Agent 120세션에서 각 10턴을 포함한다. |
 
-세션은 서로 병렬로 진행하고 각 세션의 턴은 순서대로 보낸다. 생성한 응답은 다음 요청의 입력에 넣지 않는다. 모든 정책은 동일한 토큰화 입력, 출력 길이, 도착 시각, KV 용량과 서버 한도를 사용한다. 생성된 토큰 ID가 정책마다 완전히 같지는 않으며 분석 결과에 불일치 수를 기록한다.
+`scripts/runner.py`에서 각 단계를 실행한다. `scripts/prepare/`는 GPU 환경과 재생 입력을 준비하고, `scripts/replay/`는 vLLM에서 정책별로 측정하며, `scripts/analysis/`는 저장된 결과를 집계하고 그림을 만든다.
 
-## 평가 결과 재집계
+## GPU 환경 준비
 
-[003 비교군 평가](../003_baseline_comparison/README.md#재집계)와 [004 Ablation Study](../004_ablation_study/README.md#재집계)에 각각 재집계·그림 생성 명령이 있다.
+기본 설정은 NVIDIA A10G 24 GB에서 Llama-3.2-3B-Instruct를 BF16으로 실행한다. KV 캐시 용량은 13,713,014,784바이트이며 한 블록은 16토큰이다. 서버 한도는 동시 시퀀스 64개, 배치당 4,096토큰, 시퀀스당 문맥 16,384토큰이다.
 
-`analyze`와 `plot`의 기본 입력은 KSC 표 1에 쓰인 `gpu_baselines`와 `gpu_extensions`다. 다른 결과는 `--runs <폴더> [<폴더> ...]`로 지정한다. 입력과 자원 조건, 원자료 해시를 검증한 뒤 정책별 실제 반복 횟수를 표시하고 요청별 기록에서 p95를 계산한다. 두 명령에 `--policies`를 지정하면 필요한 정책만 집계 결과 또는 그림에 포함한다. 그림 생성에는 Matplotlib이 필요하다.
+Ubuntu 24.04 GPU AMI를 쓸 때는 `scripts/prepare/ec2_bootstrap.sh`를 EC2 user data로 실행한다. 두 저장소의 `research/QuotaServe` 브랜치를 Git bundle로 만든다. QuotaServe bundle은 `/home/ubuntu/quotaserve-research.bundle`에, vLLM bundle은 `/home/ubuntu/quotaserve-vllm.bundle`에 업로드한다. 전송 중에는 파일명에 `.part`를 붙이고 끝나면 뗀다. bundle 안의 다른 리비전을 사용하려면 `RESEARCH_REF`와 `ENGINE_REF`를 지정한다.
 
-## 새 GPU 실험 실행
+부트스트랩은 vLLM을 설치하고 정책 테스트를 실행한다. 로그는 `/var/log/quotaserve-bootstrap.log`에 저장한다. 테스트가 통과하면 `/home/ubuntu/quotaserve-setup-ready`를 만든다. 스크립트 시작 3시간 뒤 인스턴스가 정지하도록 예약한다.
 
-현재 실행에서 QuotaServe는 `quotaserve`, 두 ablation은 `quotaserve_active_only`와 `quotaserve_no_reuse`다. 보존된 KSC 원자료에는 측정 당시의 ID인 `quotaserve_no_retired`, `quotaserve_no_retired_active_only`, `quotaserve_no_retired_no_reuse`가 기록되어 있다. 우선 회수를 구현하던 당시 코드와 결과는 연구 저장소 `f4c3bdd`와 vLLM `540d9ada3`에서 확인할 수 있다.
-
-서울 리전의 **온디맨드 g5.xlarge**와 Ubuntu 24.04 GPU AMI에서 실행한다.
-[ec2_bootstrap.sh](scripts/ec2_bootstrap.sh)는
-[이전 user data](https://github.com/zero-uuuuk/QuotaServe/blob/e2fbcb0425ca2ba432b87b819d9e0b6594932cba/docs/AWS_USER_GUIDE.md)를
-바탕으로 두 저장소와 Python 3.12.3 환경을 준비한다. 개인 저장소 접근에는
-로컬에서 생성한 Git bundle을 `/home/ubuntu/quotaserve-research.bundle`과
-`/home/ubuntu/quotaserve-vllm.bundle`로 SSH 전송한다. 두 bundle이 업로드될
-때까지 user data가 기다리며 GitHub 인증 정보는 서버에 복사하지 않는다.
-업로드 중인 파일은 `.part` 이름으로 두고 전송 완료 후 최종 이름으로 바꾼다.
-로컬의 각 저장소에서 `git bundle create /path/to/bundle experiment/unicache-ablation`로 생성한다.
-실행할 두 commit을
-`ENGINE_REF`·`RESEARCH_REF`로 지정할 수 있다. Torch 2.11.0과 Transformers
-4.57.6을 고정하고, 기존 소스의 upstream 공통 조상 `4d51588`의 CUDA 13
-precompiled wheel을 사용한다. 설정 실패 시 로그는
-`/var/log/quotaserve-bootstrap.log`에 남는다. 3시간 후 자동 정지하므로
-중단되어도 결과를 회수할 수 있다. 이번 실행에서는 결과 회수 후 사용자 요청으로
-자동 정지 예약을 취소하고 인스턴스를 실행 상태로 유지했다.
-
-Hugging Face 인증은 SSH로 별도 전달하고 user data나 저장소에 넣지 않는다.
-서버 준비가 끝나면 `/home/ubuntu/quotaserve-setup-ready`가 생성된다.
-연구 저장소 루트에서 실행한다. 수정 vLLM은 형제 디렉토리의 `../vllm/.venv`에 설치하고 모델은 `../.models/Llama-3.2-3B-Instruct`에 준비한다. 서버 옵션은 [gpu_quotaserve.json](configs/gpu_quotaserve.json)에서 관리한다.
+모델 접근 권한이 있는 Hugging Face 계정으로 인증한 뒤 QuotaServe 루트에서 실행한다. `prepare-gpu`는 GPU와 패키지 버전을 확인하고, 모델을 받아 파일 해시를 검증한 뒤 `../.models/Llama-3.2-3B-Instruct`에 연결한다.
 
 ```sh
-# GPU·모델·라이브러리 버전 확인
-../vllm/.venv/bin/python 002_serving_experiments/scripts/prepare_gpu.py
-
-# 실행 경로와 측정 코드 검사
-.venv/bin/python 002_serving_experiments/runner.py test
-
-# 새 GPU 측정. 정책당 1회, 총 9,000요청
-../vllm/.venv/bin/python 002_serving_experiments/runner.py run \
-  --output 002_serving_experiments/results/gpu_comparison_new \
-  --policies lru lfu fifo unicache quotaserve --repeats 1
-
-# 새 Ablation 측정. 기준을 포함해 정책당 1회, 총 5,400요청
-../vllm/.venv/bin/python 002_serving_experiments/runner.py run \
-  --output 002_serving_experiments/results/gpu_ablation_new \
-  --policies quotaserve quotaserve_active_only quotaserve_no_reuse --repeats 1
+../vllm/.venv/bin/python 002_serving_experiments/scripts/runner.py prepare-gpu
 ```
 
-`run`의 기본 입력은 180세션 trace이다. `--config`, `--trace`, `--limit`, `--repeats`, `--policies`로 조건을 지정한다. 출력 경로는 존재하지 않아야 한다. `--turns N`은 세션별 앞 N턴을 선택한다. 정책 실행 순서는 반복마다 반전하며 각 실행의 서버를 새로 시작하고 예열 후 캐시를 초기화한다. 새 manifest에는 정책별 설정과 실행 소스의 해시를 기록한다.
+## 재생 입력 생성
 
-## 입력 준비
-
-새 표본은 Chat 60세션과 Agent 120세션을 기준으로 준비한다.
+기본 `run`은 저장된 입력의 SHA-256을 검증한 뒤 사용한다. 표본을 다시 생성하려면 모델을 준비한 뒤 다음 명령을 실행한다.
 
 ```sh
-../vllm/.venv/bin/python 002_serving_experiments/runner.py prepare-sessions \
-  --model ../.models/Llama-3.2-3B-Instruct \
-  --chat-sessions 60 --agent-sessions 120 --turns 10 --session-rate 1 \
-  --output 002_serving_experiments/workloads/gpu_new.json
-
+../vllm/.venv/bin/python 002_serving_experiments/scripts/runner.py prepare-sessions \
+  --output 002_serving_experiments/workloads/regenerated.json
 ```
 
-원본 데이터 버전과 선택 내역은 입력 옆의 `.selection.json`에 기록한다. 보존한 입력과 측정값은 덮어쓰지 않는다.
+`prepare-sessions`는 각 원본 세션에서 앞 10턴을 사용한다. 각 턴의 입력 토큰 수와 참조 응답 토큰 수의 합이 문맥 한도를 넘으면 해당 세션을 제외한다. 세션 시작 시각은 평균 초당 1세션의 도착률과 고정 시드로 정한다. 표본 조건은 `prepare-sessions --config`로, 실행할 입력 파일은 `run --trace`로 지정한다.
+
+## 정책별 재생
+
+003·004의 `scripts/runner.py run`이 측정할 정책과 반복 횟수를 지정한다. 002는 정책마다 별도 vLLM 서버를 시작한다. 엔진에 적용된 정책과 설정을 확인하고, 서버를 예열한 뒤 접두 캐시를 비운다. [003 정책 비교 실행 방법](../003_baseline_comparison/README.md) · [004 Ablation 실행 방법](../004_ablation_study/README.md)
+
+| 측정 파일 | 내용 |
+| --- | --- |
+| `<정책>.requests.jsonl` | 요청별 첫 토큰까지 걸린 시간(TTFT), 토큰 수, 캐시 적중 기록 |
+| `<정책>.metrics.jsonl` | 재생 중 채집한 서버 지표와 세션 상태 |
+| `run_metrics.jsonl` | 정책별 경과 시간, 블록 회수량, 블록 크기와 확인된 vLLM 커밋. 새 측정에는 엔진·서버 설정, 입력 해시, Git 작업 트리 변경 여부도 기록한다. |
+
+반복 측정은 파일명에 `r0_`, `r1_`처럼 반복 번호를 붙인다. 별도 입력 파일이나 턴 수 제한을 쓰면 실제 재생한 입력도 `trace.json`에 저장한다. 같은 엔진 리비전으로 측정하려면 부트스트랩의 `ENGINE_REF`에 기록된 vLLM 커밋을 지정한다.
+
+블록 통계에는 `--block-size`로 지정한 값을 사용한다. 옵션을 생략하면 vLLM 메트릭의 블록 크기를 읽는다. 블록 크기 정보가 없는 결과는 기본값인 16토큰으로 집계한다.
+
+## 저장된 결과 재집계
+
+`analyze`는 요청 기록을 재생 입력과 대조하고, 전체 및 앱별 TTFT·적중률과 세션 중첩을 계산한다. 기준 정책 대비 차이는 집계 JSON의 `versus_baseline`에 기록한다.
+
+`--runs`에 결과 디렉토리를 지정한다. 비교할 정책을 제한하려면 `--policies`와 `--baseline`을 지정한다.
+
+```sh
+case_dir=003_baseline_comparison/results/a10g_policy_measurements
+.venv/bin/python 002_serving_experiments/scripts/runner.py analyze --runs "$case_dir"
+```
+
+그림은 각 평가의 실행 명령으로 생성해 해당 결과 폴더에 저장한다. [003 정책 비교](../003_baseline_comparison/README.md#저장된-측정과-재집계) · [004 Ablation](../004_ablation_study/README.md#저장된-측정과-재집계)

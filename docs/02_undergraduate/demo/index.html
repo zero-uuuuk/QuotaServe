@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuotaServe Demo</title>
+<meta name="description" content="Step through how global LRU and QuotaServe manage a shared KV cache when Chat and Agent requests mix.">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2937; --muted: #5b6472; --line: #d9dde3; --panel: #f6f7f9;
+    --accent: #1d2475; --accent-soft: #eef0f8;
+    --chat: #b4d6ea; --agent: #c2e2c4; --free: #ffffff; --cell-fg: #1f2937;
+    --hit: #1f7a3a; --miss: #b42318; --evict: #d92d20;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121418; --fg: #e6e8eb; --muted: #a3aab5; --line: #2e333b; --panel: #1b1e24;
+      --accent: #9aa4ff; --accent-soft: #23274a; --free: #262a31;
+      --hit: #5fd08a; --miss: #ff8a80; --evict: #ff6b5e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121418; --fg: #e6e8eb; --muted: #a3aab5; --line: #2e333b; --panel: #1b1e24;
+    --accent: #9aa4ff; --accent-soft: #23274a; --free: #262a31;
+    --hit: #5fd08a; --miss: #ff8a80; --evict: #ff6b5e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 6px; color: var(--accent); }
+  h2 { font-size: 1.05rem; margin: 0; }
+  p { margin: 0 0 10px; }
+  .lead { color: var(--muted); max-width: 70ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0 18px; font-size: .9rem; color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 16px; height: 16px; border: 1px solid var(--line); border-radius: 3px; display: inline-block; }
+  .sw.chat { background: var(--chat); } .sw.agent { background: var(--agent); } .sw.free { background: var(--free); }
+
+  .event {
+    background: var(--accent-soft); border-left: 6px solid var(--accent);
+    padding: 12px 14px; border-radius: 6px; margin-bottom: 14px; min-height: 76px;
+  }
+  .event .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; }
+  .event .what { font-weight: 600; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+  button {
+    font: inherit; font-size: .95rem; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--fg); min-height: 40px;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="dark"] button.primary { color: #121418; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #121418; } }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=range] { flex: 1 1 160px; accent-color: var(--accent); }
+  .progress { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 7ch; text-align: right; }
+
+  .panels { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .panels { grid-template-columns: 1fr 1fr; } }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--panel); }
+  .panel header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .panel .sub { font-size: .82rem; color: var(--muted); margin: 0; }
+  .panel.qs h2 { color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .cell {
+    position: relative; aspect-ratio: 1.25; border: 1px solid var(--line); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: .9rem; color: var(--cell-fg); background: var(--free);
+    transition: background .25s;
+  }
+  .cell.chat { background: var(--chat); } .cell.agent { background: var(--agent); }
+  .cell.empty { color: transparent; }
+  .cell.idle { opacity: .55; }
+  .cell.new { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .cell.hit::after {
+    content: "✓"; position: absolute; top: 1px; right: 4px; font-size: .75rem; color: var(--hit);
+  }
+  .cell.replaced::before {
+    content: ""; position: absolute; inset: 0; border-radius: 3px;
+    box-shadow: inset 0 0 0 3px var(--evict); animation: fade 1.2s ease-out forwards;
+  }
+  @keyframes fade { from { opacity: 1; } to { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .cell.replaced::before { animation: none; opacity: .6; } .cell { transition: none; } }
+
+  .note { font-size: .88rem; min-height: 3.2em; margin: 10px 0 8px; }
+  .note .ok { color: var(--hit); font-weight: 600; }
+  .note .bad { color: var(--miss); font-weight: 600; }
+  .note .ev { color: var(--evict); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .stat .k { font-size: .78rem; color: var(--muted); }
+  .stat .v { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: .78rem; font-weight: 400; color: var(--muted); }
+
+  .quota { margin-top: 10px; font-size: .8rem; color: var(--muted); }
+  .qrow { display: grid; grid-template-columns: 48px 1fr 70px; align-items: center; gap: 8px; margin-top: 4px; }
+  .bar { position: relative; height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+  .bar span { position: absolute; inset: 0 auto 0 0; }
+  .bar .use.chat { background: var(--chat); } .bar .use.agent { background: var(--agent); }
+  .bar .q { width: 2px; background: var(--accent); }
+
+  section.how { margin-top: 28px; }
+  section.how h2 { font-size: 1.1rem; margin-bottom: 8px; color: var(--accent); }
+  section.how ol { margin: 0 0 12px 1.2em; padding: 0; }
+  section.how li { margin-bottom: 6px; }
+  .fine { font-size: .82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 18px; }
+  a { color: var(--accent); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <h1>QuotaServe: how a shared KV cache keeps Chat prefixes</h1>
+  <p class="lead">Chat users pause between turns, while an Agent keeps sending new requests. Step through the same request sequence on two caches. Global LRU evicts the idle Chat prefixes. QuotaServe counts idle sessions as demand, so it evicts finished Agent work instead.</p>
+
+  <div class="legend" aria-hidden="true">
+    <span class="chip"><span class="sw chat"></span>Chat block (A1 = Chat A, block 1)</span>
+    <span class="chip"><span class="sw agent"></span>Agent block (T3a = Agent task 3)</span>
+    <span class="chip"><span class="sw free"></span>Free</span>
+    <span class="chip">✓ reused from cache</span>
+    <span class="chip"><span class="sw" style="box-shadow: inset 0 0 0 3px var(--evict)"></span>slot just evicted</span>
+  </div>
+
+  <div class="event" aria-live="polite">
+    <div class="t" id="evTime">Ready</div>
+    <div class="what" id="evWhat">Press Next to send the first request.</div>
+    <div id="evDetail" class="sub"></div>
+  </div>
+
+  <div class="controls">
+    <button id="reset" aria-label="Reset to the start">⟲ Reset</button>
+    <button id="back" aria-label="Previous request">◀ Back</button>
+    <button id="next" class="primary" aria-label="Next request">Next ▶</button>
+    <button id="play" aria-label="Play automatically">Play</button>
+    <input id="scrub" type="range" min="0" value="0" aria-label="Jump to request">
+    <span class="progress" id="progress"></span>
+  </div>
+
+  <div class="panels">
+    <section class="panel lru" id="p-lru" aria-label="Global LRU cache">
+      <header><h2>Global LRU</h2><p class="sub">Evicts the least recently used block</p></header>
+      <div class="grid"></div>
+      <p class="note" aria-live="polite"></p>
+      <div class="stats"></div>
+    </section>
+    <section class="panel qs" id="p-qs" aria-label="QuotaServe cache">
+      <header><h2>QuotaServe</h2><p class="sub">Evicts from apps above their soft quota</p></header>
+      <div class="grid"></div>
+      <p class="note" aria-live="polite"></p>
+      <div class="stats"></div>
+      <div class="quota"></div>
+    </section>
+  </div>
+
+  <section class="how">
+    <h2>How QuotaServe picks a victim</h2>
+    <ol>
+      <li><b>Session demand.</b> Each app's demand is the KV size of its sessions, including idle Chat sessions that are waiting for the user's next turn. A finished Agent task no longer counts.</li>
+      <li><b>Soft quotas.</b> Demand is scaled to the cache size, giving each app a share it can use while the cache is not full.</li>
+      <li><b>Eviction.</b> When the cache is full, QuotaServe takes the least recently used block from an app above its quota. It spares a block still inside its app's reuse window (here 2 s for Agent, 18 s for Chat) and otherwise falls back to global LRU.</li>
+    </ol>
+    <p class="fine">This page is a simplified simulation to explain the policy: 18 blocks, two Chat sessions that return every 14 s, and Agent tasks of three steps each. Its numbers are not measurements. For the vLLM results (Chat hit rate +9.75 pp, mean TTFT −5.25% vs. global LRU), see the poster and the <a href="https://github.com/zero-uuuuk/QuotaServe">QuotaServe repository</a>.</p>
+  </section>
+</main>
+
+<script>
+const C = 18;                              // cache capacity in blocks
+const RW = { chat: 18, agent: 2 };         // reuse windows in seconds
+const ROUNDS = 3, TASKS = 4, ROUND = 2 + TASKS * 3;   // Chat returns every ROUND seconds
+
+// Request sequence: Chat A/B return every 14 s; four 3-step Agent tasks run in between.
+function buildTrace() {
+  const ev = [];
+  let task = 0;
+  for (let r = 0; r <= ROUNDS; r++) {
+    const b = r * ROUND;
+    ev.push({ t: b + 1, app: 'chat', sid: 'A', add: r === 0 ? 2 : 1, turn: r + 1 });
+    ev.push({ t: b + 2, app: 'chat', sid: 'B', add: r === 0 ? 2 : 1, turn: r + 1 });
+    if (r === ROUNDS) break;
+    for (let k = 0; k < TASKS; k++) {
+      const sid = 'T' + (++task), s = b + 3 + k * 3;
+      ev.push({ t: s,     app: 'agent', sid, add: 2, step: 1 });
+      ev.push({ t: s + 1, app: 'agent', sid, add: 1, step: 2 });
+      ev.push({ t: s + 2, app: 'agent', sid, add: 1, step: 3, end: true });
+    }
+  }
+  return ev;
+}
+const TRACE = buildTrace();
+
+class Sim {
+  constructor(policy) {
+    this.policy = policy;
+    this.slots = Array(C).fill(null);
+    this.sessions = {};
+    this.seq = 0;
+    this.stats = { chat: { hit: 0, need: 0 }, agent: { hit: 0, need: 0 } };
+  }
+  at(id) { return this.slots.findIndex(b => b && b.id === id); }
+  usage(app) { return this.slots.filter(b => b && b.app === app).length; }
+
+  demand(app, cur) {
+    let total = 0, any = false;
+    for (const s of Object.values(this.sessions)) {
+      if (s.app !== app || !s.alive) continue;
+      any = true;
+      const d = cur && cur.sid === s.sid ? Math.max(s.last, cur.size) : s.last;
+      total += d > 0 ? d : 1;
+    }
+    return any ? total : 1;                // fallback for an app with no live session
+  }
+  quotas(cur) {
+    const apps = ['chat', 'agent'];
+    const q = apps.map(a => Math.ceil(this.demand(a, cur)));
+    const sum = q[0] + q[1];
+    if (sum > C) {                         // scale to capacity, largest remainder
+      const raw = q.map(x => x * C / sum), fl = raw.map(Math.floor);
+      let left = C - fl[0] - fl[1];
+      raw.map((x, i) => [x - fl[i], i]).sort((a, b) => b[0] - a[0])
+        .forEach(([, i]) => { if (left > 0) { fl[i]++; left--; } });
+      return { chat: fl[0], agent: fl[1] };
+    }
+    return { chat: q[0], agent: q[1] };
+  }
+  victim(t, Q) {
+    const free = this.slots.map((b, i) => [b, i]).filter(([b]) => b && b.ref === 0);
+    const lru = arr => arr.slice().sort((x, y) => x[0].lastUse - y[0].lastUse)[0];
+    if (this.policy === 'qs') {
+      const c = lru(free.filter(([b]) => this.usage(b.app) > Q[b.app]));
+      if (c && t - c[0].releasedAt >= RW[c[0].app]) return c[1];
+    }
+    const g = lru(free);
+    return g ? g[1] : -1;
+  }
+  place(block, t, Q, log) {
+    let i = this.slots.indexOf(null);
+    if (i < 0) {
+      i = this.victim(t, Q);
+      log.evicted.push(this.slots[i]);
+      log.replaced.push(i);
+    }
+    this.slots[i] = block;
+    log.fresh.push(i);
+  }
+  step(e) {
+    const s = this.sessions[e.sid] ??= { sid: e.sid, app: e.app, blocks: [], alive: true, last: 0 };
+    const log = { hits: [], misses: [], evicted: [], replaced: [], fresh: [] };
+    const size = s.blocks.length + e.add;
+    const Q = this.policy === 'qs' ? this.quotas({ sid: e.sid, size }) : null;
+
+    for (const d of s.blocks) {
+      const i = this.at(d.id);
+      if (i >= 0) { this.slots[i].ref++; log.hits.push(i); } else log.misses.push(d);
+    }
+    this.stats[e.app].need += s.blocks.length;
+    this.stats[e.app].hit += log.hits.length;
+
+    const added = [];
+    for (let j = 0; j < e.add; j++) {
+      const n = s.blocks.length + j;
+      const label = e.app === 'chat' ? e.sid + (n + 1) : e.sid + 'abcdefgh'[n];
+      added.push({ id: label, label, app: e.app, sid: e.sid });
+    }
+    for (const d of [...log.misses, ...added]) this.place({ ...d, ref: 1 }, e.t, Q, log);
+    s.blocks = [...s.blocks, ...added];
+
+    for (const d of s.blocks) {            // request done: blocks become evictable
+      const b = this.slots[this.at(d.id)];
+      b.ref = 0; b.releasedAt = e.t; b.lastUse = ++this.seq;
+    }
+    s.last = size;
+    if (e.end) s.alive = false;
+    log.Q = this.policy === 'qs' ? this.quotas() : null;
+    return log;
+  }
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const panels = { lru: $('p-lru'), qs: $('p-qs') };
+for (const p of Object.values(panels)) {
+  const g = p.querySelector('.grid');
+  for (let i = 0; i < C; i++) g.appendChild(Object.assign(document.createElement('div'), { className: 'cell empty' }));
+}
+let pos = 0, sims, logs = {}, timer = null;
+$('scrub').max = TRACE.length;
+
+function owner(b) { return b.app === 'chat' ? 'Chat ' + b.sid : 'Agent task ' + b.sid.slice(1); }
+function chips(list) { return list.join(' '); }
+
+function describe(e) {
+  if (!e) return ['Ready', 'Press Next to send the first request.', ''];
+  if (e.app === 'chat') {
+    const prev = e.turn === 1 ? 'first turn, nothing to reuse yet' : `reuses its earlier turns from the cache, +${e.add} new block`;
+    return [`t = ${e.t} s`, `Chat ${e.sid} sends turn ${e.turn}`, prev];
+  }
+  const tail = e.step === 1 ? `new task, +${e.add} blocks` : `reuses its previous steps, +${e.add} block`;
+  return [`t = ${e.t} s`, `Agent task ${e.sid.slice(1)}, step ${e.step} of 3`, tail + (e.end ? ' · task finishes' : '')];
+}
+
+function render() {
+  const e = TRACE[pos - 1];
+  const [t, what, detail] = describe(e);
+  $('evTime').textContent = t; $('evWhat').textContent = what; $('evDetail').textContent = detail;
+  $('progress').textContent = `${pos} / ${TRACE.length}`;
+  $('scrub').value = pos;
+  $('back').disabled = pos === 0; $('reset').disabled = pos === 0;
+  $('next').disabled = pos === TRACE.length;
+  if (pos === TRACE.length) stop();
+
+  for (const [key, sim] of Object.entries(sims)) {
+    const p = panels[key], log = logs[key];
+    const live = new Set(Object.values(sim.sessions).filter(s => s.alive).map(s => s.sid));
+    p.querySelectorAll('.cell').forEach((c, i) => {
+      const b = sim.slots[i];
+      c.className = 'cell ' + (b ? b.app : 'empty');
+      c.textContent = b ? b.label : '';
+      if (b && !live.has(b.sid)) c.classList.add('idle');
+      if (log) {
+        if (log.fresh.includes(i)) c.classList.add('new');
+        if (log.hits.includes(i)) c.classList.add('hit');
+        if (log.replaced.includes(i)) { c.classList.remove('replaced'); void c.offsetWidth; c.classList.add('replaced'); }
+      }
+      c.title = b ? `${b.label} · ${owner(b)}` : 'free';
+    });
+
+    let note = '';
+    if (log && e) {
+      const need = log.hits.length + log.misses.length;
+      if (need) {
+        note += log.misses.length === 0
+          ? `<span class="ok">All ${need} earlier blocks reused.</span> `
+          : `<span class="bad">${log.misses.length} of ${need} earlier blocks were evicted and must be recomputed.</span> `;
+      }
+      if (log.evicted.length) {
+        const by = {};
+        log.evicted.forEach(b => (by[owner(b)] ??= []).push(b.label));
+        note += '<span class="ev">Evicted ' + Object.entries(by).map(([o, l]) => `${chips(l)} (${o})`).join(', ') + '.</span>';
+      } else if (log.fresh.length) note += 'Free slots used, nothing evicted.';
+    }
+    p.querySelector('.note').innerHTML = note || '&nbsp;';
+
+    const pct = s => s.need ? Math.round(100 * s.hit / s.need) + '%' : '–';
+    p.querySelector('.stats').innerHTML = ['chat', 'agent'].map(a =>
+      `<div class="stat"><div class="k">${a === 'chat' ? 'Chat' : 'Agent'} prefix reuse</div>
+       <div class="v">${pct(sim.stats[a])} <small>${sim.stats[a].hit}/${sim.stats[a].need} blocks</small></div></div>`).join('');
+
+    if (key === 'qs') {
+      const Q = sim.quotas();
+      p.querySelector('.quota').innerHTML = 'Usage vs. soft quota (blue mark)' + ['chat', 'agent'].map(a => {
+        const u = sim.usage(a);
+        return `<div class="qrow"><span>${a === 'chat' ? 'Chat' : 'Agent'}</span>
+          <span class="bar"><span class="use ${a}" style="width:${100 * u / C}%"></span><span class="q" style="left:calc(${100 * Q[a] / C}% - 1px)"></span></span>
+          <span>${u} / ${Q[a]} blocks</span></div>`;
+      }).join('');
+    }
+  }
+}
+
+function goTo(n) {
+  sims = { lru: new Sim('lru'), qs: new Sim('qs') };
+  logs = {};
+  for (let i = 0; i < n; i++) for (const k in sims) logs[k] = sims[k].step(TRACE[i]);
+  pos = n;
+  render();
+}
+function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+
+$('next').onclick = () => { if (pos < TRACE.length) { for (const k in sims) logs[k] = sims[k].step(TRACE[pos]); pos++; render(); } };
+$('back').onclick = () => { stop(); goTo(Math.max(0, pos - 1)); };
+$('reset').onclick = () => { stop(); goTo(0); };
+$('scrub').oninput = ev => { stop(); goTo(+ev.target.value); };
+$('play').onclick = () => {
+  if (timer) return stop();
+  if (pos === TRACE.length) goTo(0);
+  $('play').textContent = 'Pause';
+  timer = setInterval(() => $('next').onclick(), 1100);
+};
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT') return;
+  if (ev.key === 'ArrowRight') $('next').onclick();
+  if (ev.key === 'ArrowLeft') $('back').onclick();
+});
+goTo(0);
+</script>
+</body>
+</html>

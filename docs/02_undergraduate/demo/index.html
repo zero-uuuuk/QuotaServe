@@ -110,17 +110,85 @@
   .fine { font-size: .82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 18px; }
   a { color: var(--accent); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .qn { display: none; }
+  [hidden] { display: none !important; }
+
+  .steps { margin: 16px 0 20px 1.2em; padding: 0; max-width: 70ch; }
+  .steps li { margin-bottom: 14px; }
+  .mem { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 8px; }
+  .mem input { width: 100%; margin: 6px 0 10px; accent-color: var(--accent); }
+  .gpu { display: flex; height: 54px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; font-size: .75rem; }
+  .gpu .w { flex: 2; background: var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .gpu .kv { flex: 1; display: flex; flex-wrap: wrap; align-content: center; gap: 2px; padding: 3px; background: var(--bg); }
+  .gpu .kv i { flex: 0 0 calc((100% - 22px) / 12); background: var(--chat); border-radius: 2px; }
+  .memtxt { margin: 8px 0 4px; font-weight: 600; }
+  .fine0 { font-size: .78rem; color: var(--muted); margin: 0; }
+  button.go { width: 100%; max-width: 420px; min-height: 48px; font-size: 1rem; }
+  .backlink { border: 0; background: none; padding: 0; min-height: 32px; color: var(--accent); margin-bottom: 6px; }
+
+  /* Phone: both caches side by side, controls pinned to the bottom for the thumb. */
+  @media (max-width: 759px) {
+    main { padding: 16px 10px 120px; }
+    h1 { font-size: 1.25rem; }
+    .lead { font-size: .9rem; }
+    .legend { gap: 6px 12px; font-size: .78rem; margin: 10px 0 12px; }
+    .event { padding: 8px 10px; min-height: 0; margin-bottom: 10px; font-size: .9rem; }
+    .panels { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .panel { padding: 8px; }
+    .panel header { display: block; margin-bottom: 6px; }
+    .panel header .sub { display: none; }
+    h2 { font-size: .95rem; }
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .cell { aspect-ratio: 1.6; font-size: .78rem; }
+    .cell.hit::after { font-size: .65rem; right: 2px; top: 0; }
+    .note { font-size: .8rem; min-height: 4.5em; margin: 6px 0; }
+    .stats { grid-template-columns: 1fr; gap: 4px; padding-top: 6px; }
+    .stat .k { font-size: .78rem; }
+    .stat .v { font-size: 1.05rem; }
+    .stat .v small { display: none; }
+    .quota { font-size: .78rem; }
+    .qrow { grid-template-columns: 38px 1fr 30px; gap: 4px; }
+    .qb { display: none; } .qn { display: inline; }
+    .controls {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      background: var(--bg); border-top: 1px solid var(--line); gap: 6px;
+    }
+    .controls button { flex: 1 1 0; padding: 8px 4px; min-height: 44px; }
+    .controls input[type=range] { order: -1; flex: 1 1 70%; }
+    .controls .progress { order: -1; }
+    section.how { margin-top: 20px; font-size: .9rem; }
+  }
 </style>
 </head>
 <body>
-<main>
+<main id="intro">
+  <h1>Why the KV cache is the bottleneck</h1>
+  <ol class="steps">
+    <li><b>Every new token looks back at all earlier tokens.</b> The server keeps them in GPU memory as the <b>KV cache</b>.</li>
+    <li><b>The cache grows with every token.</b> Drag to see how many conversations fit.
+      <div class="mem">
+        <label for="ctx">Conversation length: <b id="ctxv"></b> tokens</label>
+        <input id="ctx" type="range" min="1024" max="8192" step="1024" value="2048">
+        <div class="gpu" aria-hidden="true"><span class="w">Model weights 16 GB</span><span class="kv" id="kvboxes"></span></div>
+        <p class="memtxt" id="memtxt"></p>
+        <p class="fine0">Example: Llama-3.1-8B on a 24 GB GPU, about 8 GB left for the cache.</p>
+      </div>
+    </li>
+    <li><b>When the cache is full, blocks are evicted.</b> A returning user's earlier turns must be recomputed, so the reply starts later (higher TTFT).</li>
+    <li><b>Chat and Agent traffic share one cache.</b> Chat users pause between turns, while an Agent sends requests back to back. Under LRU, the Agent pushes out idle Chat sessions.</li>
+  </ol>
+  <button class="primary go" id="go">See it on a shared cache ▶</button>
+</main>
+
+<main id="demo" hidden>
+  <button class="backlink" id="toIntro">◀ Why KV cache?</button>
   <h1>QuotaServe: how a shared KV cache keeps Chat prefixes</h1>
   <p class="lead">Chat users pause between turns, while an Agent keeps sending new requests. Step through the same request sequence on two caches. Global LRU evicts the idle Chat prefixes. QuotaServe counts idle sessions as demand, so it evicts finished Agent work instead.</p>
 
   <div class="legend" aria-hidden="true">
     <span class="chip"><span class="sw chat"></span>Chat block (A1 = Chat A, block 1)</span>
     <span class="chip"><span class="sw agent"></span>Agent block (T3a = Agent task 3)</span>
-    <span class="chip"><span class="sw free"></span>Free</span>
     <span class="chip">✓ reused from cache</span>
     <span class="chip"><span class="sw" style="box-shadow: inset 0 0 0 3px var(--evict)"></span>slot just evicted</span>
   </div>
@@ -159,11 +227,11 @@
   <section class="how">
     <h2>How QuotaServe picks a victim</h2>
     <ol>
-      <li><b>Session demand.</b> Each app's demand is the KV size of its sessions, including idle Chat sessions that are waiting for the user's next turn. A finished Agent task no longer counts.</li>
-      <li><b>Soft quotas.</b> Demand is scaled to the cache size, giving each app a share it can use while the cache is not full.</li>
-      <li><b>Eviction.</b> When the cache is full, QuotaServe takes the least recently used block from an app above its quota. It spares a block still inside its app's reuse window (here 2 s for Agent, 18 s for Chat) and otherwise falls back to global LRU.</li>
+      <li><b>Session demand.</b> Each app's demand includes idle Chat sessions waiting for the next turn. Finished Agent tasks no longer count.</li>
+      <li><b>Soft quotas.</b> Demand is scaled to the cache size to give each app a share.</li>
+      <li><b>Eviction.</b> QuotaServe evicts the least recently used block of an app above its quota, sparing blocks still likely to be reused. Otherwise it falls back to global LRU.</li>
     </ol>
-    <p class="fine">This page is a simplified simulation to explain the policy: 18 blocks, two Chat sessions that return every 14 s, and Agent tasks of three steps each. Its numbers are not measurements. For the vLLM results (Chat hit rate +9.75 pp, mean TTFT −5.25% vs. global LRU), see the poster and the <a href="https://github.com/zero-uuuuk/QuotaServe">QuotaServe repository</a>.</p>
+    <p class="fine">A simplified simulation, not measurements. For the vLLM results, see the poster and the <a href="https://github.com/zero-uuuuk/QuotaServe">QuotaServe repository</a>.</p>
   </section>
 </main>
 
@@ -351,11 +419,11 @@ function render() {
 
     if (key === 'qs') {
       const Q = sim.quotas();
-      p.querySelector('.quota').innerHTML = 'Usage vs. soft quota (blue mark)' + ['chat', 'agent'].map(a => {
+      p.querySelector('.quota').innerHTML = 'Usage vs. quota' + ['chat', 'agent'].map(a => {
         const u = sim.usage(a);
         return `<div class="qrow"><span>${a === 'chat' ? 'Chat' : 'Agent'}</span>
           <span class="bar"><span class="use ${a}" style="width:${100 * u / C}%"></span><span class="q" style="left:calc(${100 * Q[a] / C}% - 1px)"></span></span>
-          <span>${u} / ${Q[a]} blocks</span></div>`;
+          <span><span class="qb">${u} / ${Q[a]} blocks</span><span class="qn">${u}/${Q[a]}</span></span></div>`;
       }).join('');
     }
   }
@@ -386,6 +454,28 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'ArrowLeft') $('back').onclick();
 });
 goTo(0);
+
+// ---------- Intro screen ----------
+function mem() {
+  const tok = +$('ctx').value, gb = tok * 128 / 1024 / 1024;   // 128 KB per token
+  const n = Math.floor(8 / gb);
+  $('ctxv').textContent = tok.toLocaleString('en');
+  $('memtxt').textContent = `${gb.toFixed(2)} GB per conversation → only ${n} fit at once`;
+  const rows = Math.ceil(n / 12), h = Math.floor((46 - 2 * (rows - 1)) / rows);
+  $('kvboxes').innerHTML = `<i style="height:${h}px"></i>`.repeat(n);
+}
+$('ctx').oninput = mem; mem();
+
+// Two screens; the hash keeps the phone's back button working.
+function show() {
+  const demo = location.hash === '#demo';
+  $('intro').hidden = demo; $('demo').hidden = !demo;
+  if (!demo) stop();
+  scrollTo(0, 0);
+}
+$('go').onclick = () => { location.hash = 'demo'; };
+$('toIntro').onclick = () => { location.hash = ''; };
+addEventListener('hashchange', show); show();
 </script>
 </body>
 </html>

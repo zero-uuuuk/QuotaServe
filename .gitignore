@@ -7,3 +7,6 @@ venv/
 
 .pytest_cache/
 .ruff_cache/
+
+# 제출용 최종 보고서 (로컬 보관)
+docs/02_undergraduate/report/
